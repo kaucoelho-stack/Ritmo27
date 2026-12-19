@@ -28,6 +28,7 @@ public class Main extends Activity {
  }
  public void onCreate(Bundle state){
   super.onCreate(state);hc=getSystemService(HealthConnectManager.class);
+  getWindow().setStatusBarColor(0xff0d0e16);getWindow().setNavigationBarColor(0xff1a1b27);
   web=new WebView(this);setContentView(web);
   getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
@@ -92,9 +93,9 @@ public class Main extends Activity {
  void sync(){
   if(!ready||busy)return;busy=true;
   new Thread(()->{
-   JSONObject rows=new JSONObject();int n=0;
+   JSONObject rows=new JSONObject();int n=0,mask=0;
    try{
-    boolean[] ok=new boolean[3];for(int j=0;j<3;j++)if(checkSelfPermission(P[j])==0){ok[j]=true;n++;}
+    boolean[] ok=new boolean[3];for(int j=0;j<3;j++)if(checkSelfPermission(P[j])==0){ok[j]=true;n++;mask|=1<<j;}
     LocalDate today=LocalDate.now();ZoneId zone=ZoneId.systemDefault();
     for(int i=0;i<7&&n>0;i++){
      LocalDate d=today.minusDays(i);Instant start=d.atStartOfDay(zone).toInstant(),end=d.plusDays(1).atStartOfDay(zone).toInstant();
@@ -109,21 +110,23 @@ public class Main extends Activity {
      if(ok[1]){
       CompletableFuture<ReadRecordsResponse<ExerciseSessionRecord>> f=new CompletableFuture<>();
       hc.readRecords(new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class).setTimeRangeFilter(range).build(),getMainExecutor(),receiver(f));
-      long bike=0;int other=0,force=0;Set<String> seen=new HashSet<>();
+      long bike=0,om=0,fm=0;int other=0,force=0;Set<String> seen=new HashSet<>();
       for(ExerciseSessionRecord r:f.get(10,TimeUnit.SECONDS).getRecords()){
        if(r.getStartTime().isBefore(start)||!r.getStartTime().isBefore(end)||!seen.add(r.getStartTime()+"/"+r.getExerciseType()))continue;
+       long duration=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();
        switch(r.getExerciseType()){
         case EXERCISE_SESSION_TYPE_BIKING:case EXERCISE_SESSION_TYPE_BIKING_STATIONARY:bike+=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();break;
-        case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING:case EXERCISE_SESSION_TYPE_WEIGHTLIFTING:force++;break;
-        case EXERCISE_SESSION_TYPE_OTHER_WORKOUT:other++;break;
+        case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING:case EXERCISE_SESSION_TYPE_WEIGHTLIFTING:force++;fm+=duration;break;
+        case EXERCISE_SESSION_TYPE_OTHER_WORKOUT:other++;om+=duration;break;
        }
       }
+      if(om>0)row.put("om",Math.round(om/60.0));if(fm>0)row.put("fm",Math.round(fm/60.0));
       if(bike>0)row.put("m",Math.round(bike/60.0));if(other>0)row.put("other",other);if(force>0)row.put("force",force);
      }
      if(row.length()>0)rows.put(d.toString(),row);
     }
    }catch(Exception e){n=-1;}
-   String script="receiveHealth("+rows+","+n+")";
+   String script="receiveHealth("+rows+","+n+","+mask+")";
    runOnUiThread(()->{busy=false;if(ready)web.evaluateJavascript(script,null);});
   }).start();
  }
