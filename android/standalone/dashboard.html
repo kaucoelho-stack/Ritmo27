@@ -1,0 +1,313 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:"><title>Ritmo 27</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+:root{--bg:#0d0e16;--panel:#1a1b27;--ink:#f8f8ff;--muted:#b4b6cb;--soft:#ffffff0e;--line:#ffffff12;--a:#b7a5ff;--b:#57e5d2;--c:#ff987f;--d:#f7cc6d;color-scheme:dark}
+.light{--bg:#f1f3fa;--panel:white;--ink:#191c35;--muted:#595f75;--soft:#1517430b;--line:#24254516;--a:#6243cb;--b:#007d72;--c:#bd4624;--d:#996000;color-scheme:light}
+body{margin:auto;max-width:600px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;letter-spacing:-.22px;font-variant-numeric:tabular-nums}
+main{padding:23px 17px 124px}header,.row,.lead,nav,.btn,.pair,.segments,.pill,.center{display:flex;align-items:center;gap:9px}
+header,.row,nav{justify-content:space-between}header{margin:0 0 19px}.lead{gap:7px}h1,h2,h3,p{margin:0}h1,h2,h3{overflow-wrap:anywhere}h1{font-size:30px;letter-spacing:-1.4px;line-height:1.18}h2{font-size:20px;letter-spacing:-.7px}h3{font-size:16px}small,p,label{font-size:13px;color:var(--muted)}p{line-height:1.55;margin:7px 0}.cap{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:750}strong{color:var(--a)}.section{margin:24px 1px 12px}.num{font-size:27px;font-weight:740;letter-spacing:-1px}.num small{margin-left:4px;font-weight:500;letter-spacing:0}
+button,select,input,textarea,.btn{font:inherit;color:inherit;border:none;background:var(--soft);border-radius:15px;padding:12px;max-width:100%;min-height:44px}button,.btn{cursor:pointer;font-weight:650;transition:transform .16s;overflow-wrap:anywhere}.btn,.center{justify-content:center}button:active,.btn:active{transform:scale(.96)}button:disabled{opacity:.45}button svg,.lead svg,.ico svg{width:21px;height:21px;flex:none;vertical-align:middle}.plain{background:none;padding:3px;color:var(--a);font-size:14px}.circle,.ico{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;flex:none}.ico{color:var(--color,var(--a));background:color-mix(in srgb,currentColor 13%,transparent);width:37px;height:37px}.primary{background:var(--a);color:var(--bg);width:100%;padding:15px;font-weight:750;border-radius:19px}
+article,details,.card{background:var(--panel);border-radius:25px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #09092008}summary{cursor:pointer;font-weight:650}article>:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid>*{margin:0}.wrap{flex-wrap:wrap}.pill{border-radius:40px;background:var(--soft);font-size:12px;font-weight:600;padding:7px 12px}.hero{background:linear-gradient(124deg,#332866,#5947af 59%,#d18fa7);color:white;position:relative;overflow:hidden;isolation:isolate;padding:20px;border-radius:29px}.hero small,.hero p{color:#eee9ff}.hero .land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hero .num{font-size:clamp(40px,12vw,60px);letter-spacing:-2px;line-height:1.25}.hero .num small{font-size:19px}.hero .pill,.hero button{background:#ffffff26;color:white}.hero .bar{background:#ffffff38;margin:22px 0 7px}.hero button{min-height:36px;width:36px;height:36px}.bar{height:7px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--color,var(--a));border-radius:8px}.rings{width:43%;max-width:174px;flex:none}.legend{flex:1}.legend>div{margin:9px 0}.dot{width:9px;height:9px;border-radius:50%;background:var(--color);display:inline-block;flex:none}.legend b{font-size:18px}.legend small{font-size:12px}.legend .lead{font-size:13px}.stat{padding:15px;cursor:pointer}.stat .lead{font-weight:650;font-size:14px}.stat .num{margin:10px 0 2px}.stat svg.spark{width:100%;display:block;margin-top:8px}.line{border-top:1px solid var(--line);padding:13px 0}.line:first-child{border:none}.segments{background:var(--soft);border-radius:15px;padding:4px;gap:3px}.segments button{flex:1;padding:6px 3px;border-radius:12px;background:none;font-size:13px;color:var(--muted);min-height:38px}.segments .active,.active{color:var(--ink);background:var(--panel);box-shadow:0 1px 5px #0001}.selected{background:var(--a)!important;color:var(--bg)!important}.scroll{display:flex;gap:7px;overflow:auto;scrollbar-width:none;margin:10px 0}.scroll>*{flex:none}.scroll button{font-size:13px;border-radius:40px}.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;align-items:center}.days button{padding:5px 0;min-height:45px;font-size:13px}.days small{font-size:11px}.days .dot{width:5px;height:5px;margin:1px;display:inline-block}.days button.today{outline:1px solid var(--a);outline-offset:-1px}.days button:disabled{opacity:.32}
+input,textarea,select{width:100%;font-size:16px;color:var(--ink);margin-top:6px}input[type=range]{accent-color:var(--a);padding:0;margin:0}input[type=checkbox]{accent-color:var(--a);width:22px;min-height:24px;margin:0}label{display:block;font-weight:550;margin:12px 0}input[type=file]{font-size:13px}textarea{resize:vertical;min-height:100px}img{width:100%;border-radius:16px}.photo{aspect-ratio:3/4;object-fit:cover}.danger{color:var(--c)}.full{width:100%;margin:8px 0}.muted{color:var(--muted)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,100%);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(22px);border-top:1px solid var(--line);padding:10px 7px calc(12px + env(safe-area-inset-bottom));z-index:3;gap:1px}nav button{flex:1;display:grid;justify-items:center;gap:4px;background:none;color:var(--muted);padding:5px 0;font-size:11px}nav button svg{width:23px;height:23px}nav .current{color:var(--a)}nav .plus{background:var(--a);color:var(--bg);border-radius:19px;flex:0 0 52px;height:50px;align-content:center}nav[hidden], [hidden]{display:none!important}
+#toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:22px;z-index:6;width:max-content;max-width:90%}
+.chart{display:block;width:100%;touch-action:pan-y}.chart text{font-size:10px;fill:var(--muted)}.fade{animation:in .24s ease-out}@keyframes in{from{opacity:.3;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:365px){main{padding:17px 12px 115px}.grid{gap:8px}.stat{padding:12px}.legend b{font-size:16px}.ico{width:30px;height:30px}.stat .num{font-size:23px}article{padding:15px}}
+</style>
+<main id="view">Abrindo o Ritmo…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), app=$('view'),bar=$('nav'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n==null?'—':Number(n.toFixed(2)).toLocaleString('pt-BR'),iso=d=>d.toLocaleDateString('sv-SE'),today=()=>iso(new Date),date=d=>new Date(d+'T12:00:00'),offset=(d,n)=>{let v=date(d);v.setDate(v.getDate()+n);return iso(v)},lastDays=(n,d=today())=>Array.from({length:n},(_,i)=>offset(d,i-n+1)),br=d=>d.split('-').reverse().join('/'),nice=d=>date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}),clamp=x=>Math.min(1,Math.max(0,x))
+const paths={home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',graph:'M3 19V5M3 19H21M6 14L10 10L14 13L21 5',plus:'M12 5V19M5 12H19',book:'M5 3H20V21H5Q3 21 3 19V5Q3 3 5 3M4 17H20M8 8H15M8 12H13',user:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21C4 12 20 12 20 21',back:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',scale:'M6 3H18Q21 3 21 6V18Q21 21 18 21H6Q3 21 3 18V6Q3 3 6 3M7 9Q12 5 17 9M12 11L14 8',steps:'M5 13Q1 4 7 3Q11 3 10 13ZM6 16H10V18Q7 21 6 16M15 16Q12 7 17 6Q22 6 19 16ZM15 19H19Q17 24 15 19',bike:'M9 16A4 4 0 1 1 1 16A4 4 0 1 1 9 16M23 16A4 4 0 1 1 15 16A4 4 0 1 1 23 16M5 16L9 8L13 16H5M13 16L17 8H9M19 16L16 5H13M7 6H10',lift:'M2 10V14M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 10V14',food:'M5 3V8Q5 13 11 9V3M8 3V21M18 21V3Q13 6 15 13H18',bolt:'M14 2L4 14H11L10 22L20 9H13Z',cup:'M6 3H18V9C18 17 6 17 6 9ZM6 5H2Q2 11 7 11M18 5H22Q22 11 17 11M12 15V20M7 21H17',sync:'M3 11A9 9 0 0 1 19 6L21 9M21 4V9H16M21 13A9 9 0 0 1 5 18L3 15M3 20V15H8',tick:'M4 12L10 18L20 6',flag:'M5 22V3Q10 1 14 4L21 3V14Q17 16 12 13L5 14'}
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`, ico=(k,c='a')=>`<span class=ico style="--color:var(--${c})">${icon(k)}</span>`
+let D,db,cache={},page=0,stack=[],day=today(),month=day.slice(0,7),metric='w',range=30,filter='',perm=-2,status='Aguardando a Conexão Saúde',dirty=false,busy=false,timer,base={},pending=null
+const defaults={name:'',theme:'dark',tone:'a',steps:7000,lift:3,bike:70,series:'Attack on Titan',showFood:true,showXP:true}
+const fields={w:['Peso','kg',20,500],c:['Cintura','cm',20,350],s:['Passos','passos',0,250000],m:['Bike','min',0,1440],e:['Episódios','ep.',0,150],k:['Energia','kcal',0,40000],p:['Proteína','g',0,1500],h:['Fome','/10',0,10],a:['Dose aplicada','mg',.01,1000]}
+const pref=()=>({...defaults,...D?.prefs})
+function toast(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3000)}
+function theme(){let p=pref(),root=document.documentElement;root.classList.toggle('light',p.theme==='light'||p.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches);root.style.setProperty('--a',({a:'',b:'var(--b)',c:'var(--c)',d:'var(--d)'})[p.tone]||'')}
+function receiveHealth(rows,n,mask=7){
+ perm=n
+ status=n<0?'Não foi possível atualizar. Tente novamente.':n===0?'Autorize os dados que deseja importar.':`${n}/3 permissões · ${Object.keys(rows).length} de 7 dias · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
+ if(n>0){
+  for(let d of lastDays(7)){
+   const v={...cache[d]}
+   for(let [bit,keys] of [[1,['s']],[2,['m','force','other','fm','om']],[4,['k','p']]])if(mask&bit)for(let k of keys)delete v[k]
+   Object.assign(v,rows[d]||{})
+   if(Object.keys(v).length)cache[d]=v;else delete cache[d]
+  }
+  try{localStorage.setItem('sync',JSON.stringify(cache))}catch{status='Sem espaço para salvar a sincronização'}
+ }
+ if(D&&!dirty&&[0,1,3,4].includes(page)){let opened=[...document.querySelectorAll('details')].map(e=>e.open);draw(true);document.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i])}
+}
+try{cache=JSON.parse(localStorage.getItem('sync')||'{}')}catch{toast('Histórico de sincronização inválido')}
+const request=indexedDB.open('ritmo27',1)
+request.onupgradeneeded=()=>request.result.createObjectStore('local')
+request.onerror=()=>app.textContent='Armazenamento indisponível. Reabra o app.'
+request.onsuccess=()=>{db=request.result;let r=db.transaction('local').objectStore('local').get('v1');r.onsuccess=()=>{D=r.result;draw()}}
+function save(next,after=()=>go(0)){
+ if(busy)return;busy=true
+ let tx=db.transaction('local','readwrite')
+ tx.onabort=()=>{busy=false;toast('Não foi possível salvar. Confira o espaço livre.')}
+ tx.oncomplete=()=>{busy=false;D=next;dirty=false;after()}
+ tx.objectStore('local').put(next,'v1')
+}
+function merge(){
+ base={}
+ for(let d of new Set([...Object.keys(cache),...Object.keys(D.r)])){
+  let z={...cache[d],...D.r[d]}
+  if(z.t==='skip'){z.t='';z.force=0}
+  if(!z.t&&z.force)z.t='Força'
+  z.l=z.t?1:0
+  z.minutes=(z.force?z.fm||0:0)+(D.r[d]?.t&&D.r[d]?.t!=='skip'&&!z.force&&z.other===1?z.om||0:0)
+  base[d]=z
+ }
+}
+const all=()=>Object.keys(base).sort(),entries=(k,ds=all())=>ds.filter(d=>base[d]?.[k]!=null),sum=(k,ds)=>ds.reduce((a,d)=>a+(base[d]?.[k]||0),0),avg=(k,ds)=>{let a=entries(k,ds);return a.length?Math.round(sum(k,a)/a.length*(k==='w'?100:1))/(k==='w'?100:1):null},weight=()=>base[entries('w').at(-1)]?.w??D.b
+function leave(){return !pending&&!busy&&(!dirty||confirm('Descartar as alterações ainda não salvas?'))}
+function go(i,d){if(!leave())return;dirty=false;stack=[];page=i;if(d)day=d;draw()}
+function openPage(i,d){if(!leave())return;stack.push({page,day,y:scrollY});dirty=false;page=i;if(d)day=d;draw()}
+function back(){
+ if(!leave())return true
+ if(!dirty){let item=[...document.querySelectorAll('details[open]')].pop();if(item){item.open=false;return true}}
+ dirty=false
+ if(stack.length){let prev=stack.pop();page=prev.page;day=prev.day;draw();scrollTo(0,prev.y);return true}
+ if(page){go(0);return true}
+ return false
+}
+window.ritmoBack=back
+function head(title){return `<header>${page===2||page>4?'<button class=circle aria-label="Voltar" onclick="back()">'+icon('back')+'</button>':''}<h1 style="flex:1">${title}</h1></header>`}
+const navNames=['Hoje','Evolução','Registrar','Diário','Perfil']
+function draw(keep=false){
+ const y=scrollY;theme();if(D)merge()
+ bar.hidden=!D||page===2||page>4
+ bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album][page]():setup()
+ app.className=keep?'':'fade'
+ if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
+ scrollTo(0,keep?y:0)
+}
+
+const art=`<svg class=land viewBox="0 0 360 200" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x2="1" y2=".4"><stop stop-color="#32256a"/><stop offset=".58" stop-color="#7052c1"/><stop offset="1" stop-color="#fc9a8d"/></linearGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#201450" stop-opacity="0"/><stop offset="1" stop-color="#191838"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffe9a6"/><stop offset="1" stop-color="#ff9b88" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="200" fill="url(#sky)"/><circle cx="284" cy="82" r="92" fill="url(#glow)"/><circle cx="284" cy="82" r="35" fill="#ffe6b5"/>
+<path fill="#cc829f" d="M90 160L206 83L222 90L250 76L267 92L323 60L334 65L360 51V200H90Z"/>
+<path fill="#8358a5" d="M110 160L208 107L236 94L253 99L289 80L303 92L348 73L360 75V200H110Z"/>
+<path fill="#50398e" d="M0 120L119 143L180 114L203 114L235 73L243 77L260 54L293 105L312 108L360 88V200H0Z"/>
+<path fill="#c79acc" d="M260 54L293 105L276 90L268 89L255 73L243 77Z"/><path fill="#fff0de" d="M260 54L272 73L260 65L255 70L248 71Z"/>
+<path fill="#37256c" d="M0 119L124 142L190 134L220 121L263 123L304 112L345 90L360 91V200H0Z"/>
+<path d="M204 151Q306 116 252 115T239 93L258 70" stroke="#ffdea3" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" fill="none"/>
+<path d="M260 54V30" stroke="#fff" stroke-width="1.5"/><path d="M261 30Q270 27 282 34L261 41Z" fill="#fff3ce"/>
+<path fill="#231e52" d="M360 105L320 124L288 126L248 146L163 161L0 122V200H360Z"/><rect y="98" width="360" height="102" fill="url(#shade)"/>
+<g fill="#fff9"><circle cx="155" cy="28" r="1.4"/><circle cx="186" cy="62" r="1"/><circle cx="211" cy="20" r="1"/><circle cx="227" cy="46" r="1.5"/></g></svg>`
+function hero(){
+ let w=weight(),pct=clamp((D.b-w)/(D.b-D.g)),d=entries('w').at(-1)
+ return `<article class=hero>${art}<div class=row><b class=lead>${icon('scale')} ${d?'Último peso':'Peso inicial'}</b><button aria-label="Registrar peso" class=circle onclick="openPage(2,today())">${icon('plus')}</button></div><div class=num>${fmt(w)}<small>kg</small></div><small>${d?nice(d):'Ponto de partida'}</small><div class=bar><i style="width:${pct*100}%;background:#ffe3ae"></i></div><div class=row><b>${w>D.g?'Faltam '+fmt(w-D.g)+' kg':'Meta alcançada!'}</b><small>${Math.floor(pct*100)}% · Meta ${fmt(D.g)} kg</small></div></article>`
+}
+function activity(){
+ let ds=lastDays(7),p=pref(),values=[avg('s',ds),sum('l',ds),sum('m',ds)],goals=[p.steps,p.lift,p.bike],labels=['Passos por dia','Musculação','Bicicleta'],cols=['b','c','d']
+ return `<article onclick="chartFor('s')" role=button tabindex=0><div class=row><h3>Atividade</h3><small class=lead>Últimos 7 dias ${icon('next')}</small></div><div class=row><svg viewBox="0 0 160 160" class=rings>${values.map((v,i)=>`<g transform="rotate(-90 80 80)" fill="none" stroke="var(--${cols[i]})" stroke-width="13"><circle cx="80" cy="80" r="${70-17*i}" opacity=".14"/>${v?`<circle cx="80" cy="80" r="${70-17*i}" pathLength="100" stroke-dasharray="${100*clamp(v/goals[i])} 101" stroke-linecap="round"/>`:''}</g>`).join('')}<path d="M85 61L66 82H78L74 98L94 75H82Z" fill="var(--ink)"/></svg><div class=legend>${labels.map((l,i)=>`<div><div class=lead><i class=dot style="--color:var(--${cols[i]})"></i>${l}</div><b>${fmt(values[i])}</b><small> / ${fmt(goals[i])}${['',' dias',' min'][i]}</small></div>`).join('')}</div></div><small>${entries('s',ds).length} dias com passos · ${sum('minutes',ds)} min de força identificados</small></article>`
+}
+function spark(k,c){
+ let vals=lastDays(7).map(d=>base[d]?.[k]),max=Math.max(1,...vals.map(n=>n||0))
+ return `<svg class=spark viewBox="0 0 140 36">${vals.map((v,i)=>{let h=3+31*(v||0)/max;return `<rect x="${i*20+2}" y="${35-h}" width="14" height="${h}" rx="5" fill="var(--${c})" opacity="${v==null?.13:i===6?1:.65}"/>`}).join('')}</svg>`
+}
+app.addEventListener('pointerdown',e=>{
+ let chart=e.target.closest('.chart'),slider=app.querySelector('input[aria-label="Explorar registros"]')
+ if(!slider||!chart||chart!==app.querySelector('.chart'))return
+ function seek(ev){
+ let b=chart.getBoundingClientRect(),x=clamp(((ev.clientX-b.left)*310/b.width-38)/260)*(range-1),ds=lastDays(range),days=entries(metric,ds)
+ let i=days.reduce((best,d,j)=>Math.abs(ds.indexOf(d)-x)<Math.abs(ds.indexOf(days[best])-x)?j:best,0)
+ slider.value=i;probe(i)
+ }
+ chart.setPointerCapture(e.pointerId);seek(e);chart.onpointermove=seek;chart.onlostpointercapture=()=>chart.onpointermove=null
+})
+function chartFor(k){metric=k;range=7;go(1)}
+function home(){
+ const p=pref(),ds=lastDays(7),v=base[today()]||{},pendingDays=ds.filter(d=>cache[d]?.other&&!D.r[d]?.t).reverse()
+ return `<header><div><small class=cap>${date(today()).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</small><h1>${p.name?'Olá, '+esc(p.name.split(' ')[0]):'Meu dia'}</h1></div><button aria-label="Perfil" class=circle style="color:var(--a)" onclick="go(4)">${p.name?esc(p.name[0].toUpperCase()):icon('user')}</button></header>
+ ${hero()}${activity()}
+ ${pendingDays.length?`<article><h3>Foi musculação?</h3><p>O relógio marcou como “outro treino”.</p>${pendingDays.map(d=>`<div class="row line"><b>${nice(d)}</b><div class=pair style="gap:4px">${['A','B','C','skip'].map(x=>`<button style="padding:10px 12px" onclick="classify('${d}','${x}')">${x==='skip'?'Não':x}</button>`).join('')}</div></div>`).join('')}<small>A · Peito e ombros &nbsp; B · Costas &nbsp; C · Pernas</small></article>`:''}
+ <div class="row section"><h2>Hoje</h2><button class=plain onclick="openPage(2,today())">Registrar +</button></div><div class=grid>${[['s','steps','b'],['m','bike','d'],...(p.showFood?[['k','bolt','c'],['p','food','a']]:[])].map(([k,ic,c])=>`<article class=stat onclick="chartFor('${k}')" role=button tabindex=0><div class=lead>${ico(ic,c)}${fields[k][0]}</div><div class=num>${fmt(v[k])}<small>${k==='s'?'':fields[k][1]}</small></div>${spark(k,c)}</article>`).join('')}</div><p>Barras dos últimos 7 dias. Toque para explorar.</p>
+ ${p.showXP?xpCard():''}
+ <article><div class=lead>${ico('bike','d')}<h3>${esc(p.series)}</h3></div><p>${sum('e',all())} episódios registrados · ${sum('m',all())} min de bike</p><button class=full onclick="openPage(2,today())">Registrar episódios</button></article>
+ <details><summary>Check-in semanal</summary><textarea readonly id=report>${br(ds[0])} a ${br(today())}
+Peso médio (kg) ${fmt(avg('w',ds))}
+Passos/dia ${fmt(avg('s',ds))} (${entries('s',ds).length} dias)
+Musculação ${sum('l',ds)} dias · Bike ${sum('m',ds)} min
+Fome média ${fmt(avg('h',ds))}/10</textarea><button class=full onclick="copyReport()">Copiar resumo</button></details>${syncCard()}`
+}
+function copyReport(){$('report').select();toast(document.execCommand('copy')?'Resumo copiado':'Toque e segure para copiar')}
+function classify(d,t){
+ let z={note:'',...D.r[d],t}
+ save({...D,r:{...D.r,[d]:z}},()=>{draw(true);toast('Classificação salva • Edite no Diário')})
+}
+function syncCard(){return `<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div><p>${status}</p><button class=full onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>${perm<3?'<button class="primary full" onclick="Ritmo.authorize()">Escolher permissões</button>':''}</article>`}
+function xpCard(){
+ const xp=sum('l',all())*50+all().filter(d=>base[d].m>0).length*25
+ return `<article onclick="openPage(6)" role=button tabindex=0><div class=row><div class=lead>${ico('cup','d')}<b>Nível ${1+Math.floor(xp/250)}</b></div><strong class=lead>${xp} XP ${icon('next')}</strong></div><div class=bar style="margin:15px 0 8px"><i style="width:${xp%250/2.5}%"></i></div><small>${250-xp%250} XP para o próximo nível</small></article>`
+}
+function rewards(){
+ let ws=entries('w'),min=Math.min(D.b,...ws.map(d=>base[d].w)),span=0,start
+ for(let [i,d] of ws.entries()){if(base[d].w>D.x){start=null;continue}if(!start||offset(ws[i-1],7)<d)start=d;span=Math.max(span,(Date.parse(d)-Date.parse(start))/86400000)}
+ let list=[['De volta ao jogo','Primeiro treino de força',sum('l',all())>0],...['Primeiro Titã','Muralha Maria','Além da muralha','Muralha Rose','Missão cumprida','Liberdade'].map((l,i)=>{let g=[D.b-1,D.b-4,D.b-6,D.b-9,D.g,D.x][i];return [l,fmt(g)+' kg',min<=g]}),['Platina','90 dias na meta extra com pesagem semanal',span>=90]]
+ return head('Troféus')+`<p>+50 XP por dia de força e +25 XP por dia de bike.</p><h2 class=section>${list.filter(a=>a[2]).length} de 8 conquistas</h2>`+list.map(([l,v,ok])=>`<article class=lead style="opacity:${ok?1:.68}">${ico(ok?'cup':'flag',ok?'d':'a')}<div><h3>${l}</h3><small>${v}</small></div>${ok?icon('tick'):''}</article>`).join('')
+}
+
+function annual(){
+ const ws=entries('w').filter(d=>d.startsWith('2027-')),weights=ws.map(d=>base[d].w)
+ const high=Math.max(D.b,...weights),low=Math.min(D.x,...weights),y=v=>14+109*(high-v)/(high-low)
+ const pts=ws.map((d,i)=>[36+260*(Date.parse(d)-Date.parse('2027-01-01'))/364,y(weights[i])])
+ return `<article><h3>Plano de 2027</h3><p><strong>● Peso</strong>　<span style="color:var(--b)">┄ Meta</span>　<span style="color:var(--c)">┄ Extra</span></p><svg class=chart viewBox="0 0 310 148" role=img aria-label="Trajetória de peso planejada e realizada em 2027">
+ ${[high,(high+low)/2,low].map(v=>`<text x="0" y="${y(v)+4}">${fmt(+v.toFixed(1))}</text><path d="M36 ${y(v)}H296" stroke="var(--line)"/>`).join('')}
+ ${[D.g,D.x].map((v,i)=>`<path d="M36 ${y(D.b)}L296 ${y(v)}" stroke="var(--${i?'c':'b'})" stroke-width="2" stroke-dasharray="5 4"/>`).join('')}
+ <polyline fill="none" stroke="var(--a)" stroke-width="2.5" points="${pts.join(' ')}"/>${pts.map(([x,t])=>`<circle cx="${x}" cy="${t}" r="2.7" fill="var(--a)"/>`).join('')}
+ <text x="35" y="144">Jan</text><text x="150" y="144">Jun</text><text x="277" y="144">Dez</text></svg>${ws.length?'':'<p>A curva real começa com a primeira pesagem de 2027.</p>'}</article>`
+}
+function charts(){
+ const k=metric,[title,u]=fields[k],ds=lastDays(range),logged=entries(k,ds),vals=logged.map(d=>base[d][k]),line=['w','c'].includes(k),showPlan=range===365&&k==='w',ref=showPlan?[D.g,D.b]:[],lo=line?Math.min(...vals,...ref,Dummy())-0.5:0,hi=Math.max(...vals,...ref,lo+1)*1.001+(line?.5:0)
+ function Dummy(){return vals.length||showPlan?Infinity:0}
+ const X=i=>38+i*260/(range-1),Y=v=>142-(v-lo)/(hi-lo)*122
+ const pts=logged.map(d=>[X(ds.indexOf(d)),Y(base[d][k])])
+ let points=pts.map(([x,y])=>x+','+y).join(' '),last=logged.at(-1),v=last?base[last][k]:null
+ let forecast='Registre pelo menos quatro pesos ao longo de 14 dias para ver a projeção.'
+ let w=entries('w'),a=w.at(-1)
+ if(a){
+ let arr=w.filter(d=>d>=offset(a,-42)),b=arr[0],span=(Date.parse(a)-Date.parse(b))/86400000,rate=(base[b].w-weight())/span,n=Math.ceil((weight()-D.x)/rate)
+ if(weight()<=D.x)forecast='Você alcançou a meta extra.'
+ else if(arr.length>=4&&span>=14)forecast=rate>0&&n<3650?'Estimativa de '+fmt(D.x)+' kg em '+br(offset(a,n))+'. Projeção linear dos últimos '+span+' dias.':'A tendência atual ainda não permite estimar uma data.'
+ }
+ let color={s:'b',m:'d',k:'c'}[k]||'a'
+ return head('Evolução')+`<div class=scroll id=metrics>${['w','c','s','m','k','p','h'].map(j=>`<button class="${k===j?'selected':''}" onclick="metric='${j}';draw()">${fields[j][0]}</button>`).join('')}</div>
+ <div class=segments>${[7,30,90,365].map(n=>`<button class="${range===n?'active':''}" onclick="range=${n};draw()">${n===365?'1 ano':n+' dias'}</button>`).join('')}</div>
+ <article style="--color:var(--${color})"><div class=row><h3>${title}</h3><small id=pointDate>${last?nice(last):'Sem registro'}</small></div><div class=num id=point>${fmt(v)}<small>${u}</small></div>
+ ${last?`<svg class=chart viewBox="0 0 310 170" role=img aria-label="Evolução de ${title}"><defs><linearGradient id=area x2="0" y2="1"><stop stop-color="var(--color)" stop-opacity=".26"/><stop offset="1" stop-color="var(--color)" stop-opacity="0"/></linearGradient></defs>
+ ${[0,.5,1].map(j=>`<text x="0" y="${146-j*122}">${fmt(Number((lo+(hi-lo)*j).toFixed(1)))}</text><path d="M38 ${142-j*122}H300" stroke="var(--line)" stroke-dasharray="4 3"/>`).join('')}
+ ${showPlan?`<path d="M38 ${Y(D.g)}H300" stroke="var(--b)" stroke-dasharray="5 4"/>`:''}
+ ${line?`<polygon points="${pts[0][0]},142 ${points} ${pts.at(-1)[0]},142" fill="url(#area)"/><polyline points="${points}" fill="none" stroke="var(--color)" stroke-width="2.8" stroke-linejoin="round"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${pts.length<50?3:1}" fill="var(--color)"/>`).join('')}`:pts.map(([x,y])=>`<path d="M${x} 142V${y}" stroke="var(--color)" stroke-width="${Math.min(18,188/range)}" stroke-linecap="round"/>`).join('')}
+ <circle id=cursor cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="var(--color)" stroke="var(--panel)" stroke-width="2"/>
+ <text x="32" y="165">${nice(ds[0])}</text><text x="304" y="165" text-anchor="end">${nice(today())}</text></svg>
+ <input type=range aria-label="Explorar registros" min=0 max="${logged.length-1}" value="${logged.length-1}" oninput="probe(+this.value)">
+ <div class=row><small>${logged.length} dias com dados</small><small>Média ${fmt(avg(k,ds))} ${u}</small></div>`:`<p>Sem dados neste período. Experimente outro intervalo ou registre seu dia.</p>`}
+ </article>${k==='w'?`<article><h3>Rumo aos ${fmt(D.x)} kg</h3><p>${forecast}</p><small>Variação desde o início · ${fmt(weight()-D.b)} kg</small></article>`:''}
+ ${k==='w'?annual():''}${xpCard()}<button class="full btn" onclick="openPage(7)">Comparar fotos ${icon('next')}</button>
+ <details><summary>Metas mensais de 2027</summary><p>Meta principal · Meta extra · Último peso</p>${Array.from({length:12},(_,i)=>{let m='2027-'+String(i+1).padStart(2,'0');return `<div class="row line"><b>${nice(m+'-01').split(' ').at(-1)}</b><span>${fmt(D.b-(D.b-D.g)*(i+1)/12)}</span><span>${fmt(D.b-(D.b-D.x)*(i+1)/12)}</span><strong>${fmt(base[w.filter(d=>d.startsWith(m)).at(-1)]?.w)}</strong></div>`}).join('')}</details>`
+}
+function probe(i){
+ const ds=lastDays(range),a=entries(metric,ds),d=a[i],v=base[d][metric],pts=document.querySelectorAll('.chart polyline~circle:not(#cursor),.chart path[stroke-linecap=round]'),p=pts[i]
+ $('pointDate').textContent=nice(d);$('point').innerHTML=fmt(v)+'<small>'+fields[metric][1]+'</small>'
+ if(p){let pt=p.tagName==='circle'?{x:p.cx.baseVal.value,y:p.cy.baseVal.value}:p.getPointAtLength(p.getTotalLength());$('cursor').setAttribute('cx',pt.x);$('cursor').setAttribute('cy',pt.y)}
+}
+function shiftMonth(n){let d=date(month+'-01');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);draw()}
+function diary(){
+ let start=month+'-01',ds=all().filter(d=>d.startsWith(month)&&(!filter||base[d][filter])).reverse(),n=new Date(+month.slice(0,4),+month.slice(5),0).getDate()
+ return head('Diário')+`<article id=calendar><div class=row><button class=circle aria-label="Mês anterior" onclick="shiftMonth(-1)">${icon('back')}</button><h3>${date(start).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><button class=circle aria-label="Próximo mês" onclick="shiftMonth(1)" ${month>=today().slice(0,7)?'disabled':''}>${icon('next')}</button></div><div class=days style="margin-top:15px">${[...'STQQSSD'].map(c=>'<small>'+c+'</small>').join('')}${'<i></i>'.repeat((date(start).getDay()+6)%7)}${Array.from({length:n},(_,i)=>{let d=offset(start,i),z=base[d];return `<button class="${d===today()?'today':''}" ${d>today()?'disabled':''} onclick="openPage(2,'${d}')">${i+1}<div style="height:11px;line-height:8px">${[z?.t,z?.m,z?.w].map((v,j)=>v?`<i class=dot style="--color:var(--${['c','d','b'][j]})"></i>`:'').join('')}</div></button>`}).join('')}</div><div class="center wrap" style="margin-top:12px"><small style="color:var(--c)">● Força</small><small style="color:var(--d)">● Bike</small><small style="color:var(--b)">● Peso</small></div></article>
+ <div class=scroll>${Object.entries({'':'Tudo',t:'Treinos',w:'Peso',a:'Aplicações',f:'Fotos',k:'Nutrição',c:'Cintura'}).map(([k,l])=>`<button class="${filter===k?'selected':''}" onclick="filter='${k}';draw(true)">${l}</button>`).join('')}</div>
+ ${ds.map(d=>{let z=base[d];return `<article><div class=row><h3>${nice(d)} ${z.t?'· '+(z.t==='Força'?z.t:'Treino '+z.t):''}</h3><button class=plain onclick="openPage(2,'${d}')">Editar</button></div>${Object.keys(fields).filter(k=>z[k]!=null).map(k=>`<div class="row line"><small>${fields[k][0]}${cache[d]?.[k]!=null&&D.r[d]?.[k]==null?' · Auto':''}</small><b>${fmt(z[k])} ${k==='s'?'':fields[k][1]}</b></div>`).join('')}${z.minutes?'<p>Força · '+z.minutes+' min</p>':''}${z.other&&!D.r[d]?.t?'<p>Treino sem classificação</p>':''}<p style="overflow-wrap:anywhere">${esc(z.note)}</p>${z.f?`<img loading=lazy src="${z.f}">`:''}</article>`}).join('')||'<p>Sem registros para esse filtro neste mês.</p>'}`
+}
+function album(){
+ let photos=entries('f')
+ return head('Comparar fotos')+(photos.length?`<div class=grid>${[0,1].map(i=>`<div><select aria-label="Foto ${i+1}" onchange="$('pic${i}').src=base[this.value].f">${photos.map((d,j)=>`<option value="${d}" ${j===(i?photos.length-1:0)?'selected':''}>${br(d)}</option>`).join('')}</select><img style="margin-top:12px" id="pic${i}" src="${base[i?photos.at(-1):photos[0]].f}"></div>`).join('')}</div>`:'<p>Adicione fotos ao registrar seu dia. Elas ficam neste aparelho e no backup que você exportar.</p>')+'<button class="primary full" onclick="openPage(2,today())">Adicionar foto</button>'
+}
+
+const num=(id,label,value,min,max,step=.01,required=false,ph='')=>`<label>${label}<input type=number id="${id}" inputmode="${step===1?'numeric':'decimal'}" min="${min}" max="${max}" step="${step}" ${required?'required':''} value="${value??''}" placeholder="${ph}"></label>`
+const slider=(id,l,v,min,max,step,unit)=>`<label><div class=row>${l}<strong id="out${id}">${fmt(v)} ${unit}</strong></div><input aria-label="${l}" type=range min="${min}" max="${max}" step="${step}" id="${id}" value="${v}" oninput="$('out${id}').textContent=fmt(+this.value)+' ${unit}'"></label>`
+function goals(){return `<label>Como quer ser chamado?<input id=name maxlength=22 autocomplete=off placeholder="Seu nome" value="${esc(pref().name)}"></label>${num('b','Peso inicial · kg',D?.b,20,500,.01,true)}<div class=grid>${num('g','Meta de 2027 · kg',D?.g,20,500,.01,true)}${num('x','Meta extra · kg',D?.x,20,500,.01,true)}</div>`}
+const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><input hidden id=file type=file accept=".json,application/json" onchange="restoreFile(this)">`
+function setup(){return `<div class="lead cap">${ico('bolt')} Ritmo 27</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de 2027</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form>${restore}<p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
+function profile(){
+ const p=pref()
+ return head('Perfil')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${fmt(D.b)} kg iniciais · Meta ${fmt(D.g)} kg · Extra ${fmt(D.x)} kg</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de bike por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo 27 · Versão 3.0</p>`
+}
+function settings(){
+ let p=pref()
+ return head('Personalizar')+`<form id=form><article><h3>Aparência</h3><label>Tema<select id=theme>${Object.entries({dark:'Escuro',light:'Claro',auto:'Seguir o sistema'}).map(([k,v])=>`<option value="${k}" ${p.theme===k?'selected':''}>${v}</option>`).join('')}</select></label><p>Cor de destaque</p><div class=row>${['#b7a5ff','#57e5d2','#ff987f','#f7cc6d'].map((c,i)=>`<button aria-label="${['Lavanda','Menta','Coral','Mel'][i]}" class="circle tone" type=button style="background:${c};color:#19192a" onclick="toneChoice(this,'${'abcd'[i]}')">${p.tone==='abcd'[i]?icon('tick'):''}</button>`).join('')}<input hidden id=tone value="${p.tone}"></div>${[['showFood','Nutrição na tela Hoje'],['showXP','Nível na tela Hoje']].map(([k,l])=>`<label class="row line">${l}<input id="${k}" type=checkbox ${p[k]?'checked':''}></label>`).join('')}</article><article><h3>Perfil e metas</h3>${goals()}</article><article><h3>Atividade</h3>${slider('steps','Passos por dia',p.steps,500,30000,500,'passos')}${slider('lift','Força por semana',p.lift,1,7,1,'dias')}${slider('bike','Bike por semana',p.bike,5,600,5,'min')}<label>Série da bike<input maxlength=42 id=series value="${esc(p.series)}"></label></article><button class=primary>Salvar ajustes</button></form>`
+}
+function toneChoice(el,k){document.querySelectorAll('.tone').forEach(e=>e.innerHTML='');el.innerHTML=icon('tick');$('tone').value=k;dirty=true}
+function weightSlide(n){
+ const input=$('w'),slider=$('scale')
+ input.value=Math.max(20,Math.min(500,n)).toFixed(1)
+ slider.value=input.value;dirty=true
+}
+function editor(){
+ let z=D.r[day]||{},auto=cache[day]||{},ref=z.w||weight()
+ let inp=k=>{let [l,u,a,b]=fields[k];return num(k,l+(k==='s'?'':' · '+u),z[k],a,b,['w','c','a'].includes(k)?.01:1,false,auto[k]==null?'':fmt(auto[k])+' auto')}
+ return head('Registrar')+`<label>Dia do registro<input type=date max="${today()}" value="${day}" onchange="if(this.value&&this.validity.valid&&leave()){day=this.value;dirty=false;draw()}else this.value=day"></label>
+ <form id=form><article><h3 class=lead>${ico('scale')} Peso e medidas</h3><div class=grid>${inp('w')}${inp('c')}</div>
+ <div class=row style="margin:8px 0 14px"><button type=button class=circle aria-label="Diminuir peso" onclick="weightSlide(+($('w').value||${ref})-.1)">−</button><input type=range min="${Math.max(20,Math.floor(ref-5))}" max="${Math.min(500,Math.ceil(ref+5))}" value="${ref}" id=scale step=0.1 aria-label="Ajustar peso em kg" oninput="weightSlide(+this.value)"><button type=button class=circle aria-label="Aumentar peso" onclick="weightSlide(+($('w').value||${ref})+.1)">+</button></div><button class="primary full">Salvar registro</button><small>Preencha só o que quiser. Campos vazios usam dados automáticos quando disponíveis.</small></article>
+ <article><h3>Musculação</h3><p>A · Peito, ombros e tríceps<br>B · Costas e bíceps &nbsp; C · Pernas</p><input hidden id=t value="${z.t||''}"><div class=segments>${['','A','B','C','skip'].map((k,i)=>`<button type=button class="${(z.t||'')===k?'selected':''}" onclick="pickTrain(this,'${k}')">${['Auto','A','B','C','Não'][i]}</button>`).join('')}</div><p>${auto.force?'Força detectada pelo relógio.':auto.other?'O relógio marcou outro treino.':''}</p><div class=grid>${inp('m')}${inp('e')}</div>${inp('s')}</article>
+ <article><h3>Alimentação</h3><div class=grid>${inp('k')}${inp('p')}</div><label class=row>Registrar fome<input id=hasH type=checkbox ${z.h!=null?'checked':''} onchange="$('hungry').hidden=!this.checked"></label><div id=hungry ${z.h==null?'hidden':''}>${slider('h','Fome',z.h??5,0,10,1,'/10')}</div></article>
+ <article><h3>Diário pessoal</h3>${inp('a')}<small>Somente para registrar uma aplicação já feita.</small><label>Anotações<textarea id=note maxlength=600>${esc(z.note)}</textarea></label><label>Foto de evolução<input type=file id=photo accept="image/*"></label>${z.f?`<img src="${z.f}"><label class=row>Remover foto<input type=checkbox id=remove></label>`:''}</article><button class="primary full">Salvar registro</button></form>${D.r[day]?'<button class="full danger" onclick="removeDay()">Excluir registro manual</button>':''}`
+}
+function pickTrain(el,k){$('t').value=k;for(let b of el.parentElement.children)b.classList.toggle('selected',b===el);dirty=true}
+function finish(){dirty=false;if(stack.length)back();else go(0);toast('Alterações salvas')}
+function removeDay(){if(confirm('Excluir os dados manuais e a foto deste dia? Os dados importados serão mantidos.')){let r={...D.r};delete r[day];save({...D,r},finish)}}
+async function submitForm(){
+ if(busy||pending)return
+ if(page!==2){
+  let b=+$('b').value,g=+$('g').value,x=+$('x').value
+  if(!(b>g&&g>=x))return toast('A meta deve ficar abaixo do início e a extra até a meta.')
+  let prefs={...pref(),name:$('name').value.trim()}
+  if(D){for(let k of ['steps','lift','bike'])prefs[k]=+$(k).value
+   for(let k of ['tone','theme','series'])prefs[k]=$(k).value.trim()||defaults[k]
+   for(let k of ['showXP','showFood'])prefs[k]=$(k).checked}
+  save({b,g,x,prefs,r:D?.r||{}},finish);return
+ }
+ let z={t:$('t').value,note:$('note').value.trim()}
+ for(let k in fields)if($(k).value!==''&&(k!=='h'||$('hasH').checked))z[k]=+$(k).value
+ if(D.r[day]?.f&&!$('remove')?.checked)z.f=D.r[day].f
+ let file=$('photo').files[0]
+ if(file){
+  let target=pending={}
+  try{
+   let img=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(img.width,img.height))
+   c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();z.f=c.toDataURL('image/jpeg',.84)
+   if(target!==pending)return
+  }catch{return toast('Selecione uma foto JPG ou PNG válida.')}finally{pending=null}
+ }
+ if(!Object.values(z).some(x=>x!==''))return toast('Inclua pelo menos uma informação.')
+ save({...D,r:{...D.r,[day]:z}},finish)
+}
+function validate(v){
+ if(!v||![v.b,v.g,v.x].every(Number.isFinite)||!(v.b>v.g&&v.g>=v.x&&v.x>=20&&v.b<=500))throw Error()
+ for(let group of [v.r,v.health??{}]){
+  if(!group||group.constructor!==Object)throw Error()
+  for(let [d,z] of Object.entries(group)){
+   if(!/^\d{4}-\d\d-\d\d$/.test(d)||iso(date(d))!==d||!z||z.constructor!==Object)throw Error()
+   for(let [k,n] of Object.entries(z)){
+    if(group===v.r){
+     if(k==='t'&&['','A','B','C','skip'].includes(n))continue
+     if(k==='note'&&typeof n==='string'&&n.length<=600)continue
+     if(k==='f'&&typeof n==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(n))continue
+     if(!Object.hasOwn(fields,k)||!Number.isFinite(n)||n<fields[k][2]||n>fields[k][3])throw Error()
+    }else if(!['s','m','k','p','other','force','om','fm'].includes(k)||!Number.isSafeInteger(n)||n<0)throw Error()
+   }
+  }
+ }
+ let p={...defaults,...v.prefs}
+ if(!['a','b','c','d'].includes(p.tone)||!['light','dark','auto'].includes(p.theme)||typeof p.name!=='string'||typeof p.series!=='string'||![p.steps,p.lift,p.bike].every(n=>Number.isSafeInteger(n)&&n>0))throw Error()
+ return {b:v.b,g:v.g,x:v.x,r:v.r,prefs:p}
+}
+async function restoreFile(el){
+ let f=el.files[0];if(!f)return;el.value=''
+ try{
+  let data=JSON.parse(await f.text()),v=validate(data),hc=data.health??{}
+  if(D&&!confirm('Substituir os dados atuais pelos do backup?'))return
+  let raw=JSON.stringify(hc);localStorage.setItem('staging',raw);localStorage.removeItem('staging')
+  save(v,()=>{cache=hc;localStorage.setItem('sync',raw);go(0);toast('Backup restaurado');Ritmo.refresh()})
+ }catch{toast('Backup inválido ou sem espaço. Dados preservados.')}
+}
+app.addEventListener('keydown',e=>{if(e.target.getAttribute('role')==='button'&&e.key==='Enter')e.target.click()})
+let touch
+app.addEventListener('touchstart',e=>{let t=e.touches[0];touch=e.touches.length===1&&t.clientX>26&&t.clientX<innerWidth-26&&!e.target.closest('input,textarea,select,.scroll,.chart')?[t.clientX,t.clientY,e.target.closest('#calendar')]:null},{passive:true})
+app.addEventListener('touchend',e=>{
+ if(!touch)return
+ let dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1],cal=touch[2];touch=null
+ if(Math.abs(dx)<75||Math.abs(dx)<2*Math.abs(dy)||!D||bar.hidden)return
+ if(cal){if(dx>0||month<today().slice(0,7))shiftMonth(dx<0?1:-1);return}
+ let tabs=[0,1,3,4],j=tabs.indexOf(page)+(dx<0?1:-1)
+ if(tabs[j]!=null)go(tabs[j])
+},{passive:true})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&page===0)draw(true)})
+</script></html>
+
