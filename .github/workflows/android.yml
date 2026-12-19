@@ -22,5 +22,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Ritmo27-Android
-          path: Ritmo27-2.1.apk
+          path: Ritmo27-3.0.apk
           if-no-files-found: error
