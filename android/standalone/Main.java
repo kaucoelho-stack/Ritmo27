@@ -110,16 +110,28 @@ public class Main extends Activity {
      if(ok[1]){
       CompletableFuture<ReadRecordsResponse<ExerciseSessionRecord>> f=new CompletableFuture<>();
       hc.readRecords(new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class).setTimeRangeFilter(range).build(),getMainExecutor(),receiver(f));
-      long bike=0,om=0,fm=0;int other=0,force=0;Set<String> seen=new HashSet<>();
+      org.json.JSONArray sessions=new org.json.JSONArray();long bike=0,om=0,fm=0;int other=0,force=0;Set<String> seen=new HashSet<>();
       for(ExerciseSessionRecord r:f.get(10,TimeUnit.SECONDS).getRecords()){
        if(r.getStartTime().isBefore(start)||!r.getStartTime().isBefore(end)||!seen.add(r.getStartTime()+"/"+r.getExerciseType()))continue;
-       long duration=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();
+       long duration=Math.round(Duration.between(r.getStartTime(),r.getEndTime()).toMillis()/1000.0);
+       String kind=switch(r.getExerciseType()){
+        case EXERCISE_SESSION_TYPE_SOCCER->"soccer";
+        case EXERCISE_SESSION_TYPE_BASKETBALL->"basket";
+        case EXERCISE_SESSION_TYPE_WALKING->"walk";
+        case EXERCISE_SESSION_TYPE_RUNNING,EXERCISE_SESSION_TYPE_RUNNING_TREADMILL->"run";
+        case EXERCISE_SESSION_TYPE_BIKING,EXERCISE_SESSION_TYPE_BIKING_STATIONARY->"bike";
+        case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING,EXERCISE_SESSION_TYPE_WEIGHTLIFTING->"force";
+        case EXERCISE_SESSION_TYPE_OTHER_WORKOUT->"other";
+        default->"misc";
+       };
+       sessions.put(new org.json.JSONArray().put(r.getStartTime().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm",Locale.ROOT))).put(kind).put(duration));
        switch(r.getExerciseType()){
         case EXERCISE_SESSION_TYPE_BIKING:case EXERCISE_SESSION_TYPE_BIKING_STATIONARY:bike+=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();break;
         case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING:case EXERCISE_SESSION_TYPE_WEIGHTLIFTING:force++;fm+=duration;break;
         case EXERCISE_SESSION_TYPE_OTHER_WORKOUT:other++;om+=duration;break;
        }
       }
+      if(sessions.length()>0)row.put("sessions",sessions);
       if(om>0)row.put("om",Math.round(om/60.0));if(fm>0)row.put("fm",Math.round(fm/60.0));
       if(bike>0)row.put("m",Math.round(bike/60.0));if(other>0)row.put("other",other);if(force>0)row.put("force",force);
      }
