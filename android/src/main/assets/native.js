@@ -8,7 +8,7 @@ function receiveHealth(rows,n){
   localStorage.setItem('sync',JSON.stringify(source))
  }
  message=n<0?'Falha na leitura. Verifique a Conexão Saúde.':n===0?'Autorize a leitura para importar.':n+'/3 permissões • '+Object.keys(rows).length+' dias com dados nos últimos 7 • '+new Date().toLocaleTimeString('pt-BR')
- $('statusText').textContent=n>0?'✓ Conexão Saúde':'Android • 2.0'
+ $('statusText').textContent=n>0?'✓ Conexão Saúde':'Android • 2.1'
  if(data&&[0,4].includes(tab))show(tab)
 }
 function combined(){
@@ -73,4 +73,37 @@ show=(i=0)=>{
  $('app').querySelector('.go').insertAdjacentHTML('afterend','<small>'+message+'</small>'+pending.map(d=>'<section class=row>Outro treino · '+br(d)+'<button onclick="edit(\''+d+'\')">Foi A, B ou C?</button></section>').join(''))
  $('app').insertAdjacentHTML('beforeend',panel)
 }
-$('statusText').textContent='Android • 2.0'
+$('statusText').textContent='Android • 2.1'
+
+// Top-level tabs return to Hoje. A detail editor remembers its list context.
+let returnList=null,initialForm=''
+function formState(){
+ const f=$('entry')
+ return f?JSON.stringify(Array.from(f.elements,e=>[e.value,e.checked])):''
+}
+const openEditor=edit,openTab=show
+edit=d=>{
+ if(tab===3)returnList={filter:$('filter').value,y:scrollY}
+ else if(tab!==1)returnList=null
+ openEditor(d)
+ initialForm=formState()
+}
+show=(i=0)=>{
+ returnList=null
+ openTab(i)
+}
+window.ritmoBack=()=>{
+ if(tab===1&&$('entry')&&initialForm!==formState()&&!confirm('Descartar alterações que ainda não foram salvas?'))return true
+ if(tab===1&&returnList){
+  const previous=returnList
+  show(3)
+  $('filter').value=previous.filter
+  $('filter').onchange()
+  scrollTo(0,previous.y)
+  return true
+ }
+ const expanded=Array.from(document.querySelectorAll('main details[open]')).pop()
+ if(expanded){expanded.open=false;return true}
+ if(tab!==0){show(0);return true}
+ return false
+}
