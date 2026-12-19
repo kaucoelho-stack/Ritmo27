@@ -26,31 +26,72 @@ const fields={w:['Peso','kg',20,500],c:['Cintura','cm',20,350],s:['Passos','pass
 const pref=()=>({...defaults,...D?.prefs})
 function toast(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3000)}
 function theme(){let p=pref(),root=document.documentElement;root.classList.toggle('light',p.theme==='light'||p.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches);root.style.setProperty('--a',({a:'',b:'var(--b)',c:'var(--c)',d:'var(--d)'})[p.tone]||'')}
+let loaded=false,queued=null,checkpoint=false
+function flushSync(){if(queued&&loaded&&!busy){let a=queued;queued=null;receiveHealth(...a)}}
 function receiveHealth(rows,n,mask=7){
+ if(!loaded||busy){queued=[rows,n,mask];return}
  perm=n
  status=n<0?'Não foi possível atualizar. Tente novamente.':n===0?'Autorize os dados que deseja importar.':`${n}/3 permissões · ${Object.keys(rows).length} de 7 dias · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
- if(n>0){
+ if(n>0&&Object.keys(rows).length){
+  const merged={...cache}
   for(let d of lastDays(7)){
+   if(!rows[d])continue
    const v={...cache[d]}
-   for(let [bit,keys] of [[1,['s']],[2,['m','force','other','fm','om','sessions']],[4,['k','p']]])if(mask&bit)for(let k of keys)delete v[k]
-   Object.assign(v,rows[d]||{})
-   if(Object.keys(v).length)cache[d]=v;else delete cache[d]
+   if(mask&2&&rows[d].sessions?.length)for(const k of ['m','force','other','fm','om','sessions'])delete v[k]
+   merged[d]={...v,...rows[d]}
   }
-  try{localStorage.setItem('sync',JSON.stringify(cache))}catch{status='Sem espaço para salvar a sincronização'}
- }
+  let tx=db.transaction('local','readwrite')
+  tx.objectStore('local').put(merged,'health')
+  tx.onabort=()=>toast('Sincronização não salva. Histórico anterior mantido.')
+  cache=merged
+ }else if(n>0)status='Sem dados novos. Histórico anterior mantido.'
  if(D&&!dirty&&[0,1,3,4].includes(page)){let opened=[...document.querySelectorAll('details')].map(e=>e.open);draw(true);document.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i])}
 }
-try{cache=JSON.parse(localStorage.getItem('sync')||'{}')}catch{toast('Histórico de sincronização inválido')}
 const request=indexedDB.open('ritmo27',1)
 request.onupgradeneeded=()=>request.result.createObjectStore('local')
-request.onerror=()=>app.textContent='Armazenamento indisponível. Reabra o app.'
-request.onsuccess=()=>{db=request.result;let r=db.transaction('local').objectStore('local').get('v1');r.onsuccess=()=>{D=r.result;draw()}}
-function save(next,after=()=>go(0)){
- if(busy)return;busy=true
- let tx=db.transaction('local','readwrite')
- tx.onabort=()=>{busy=false;toast('Não foi possível salvar. Confira o espaço livre.')}
- tx.oncomplete=()=>{busy=false;D=next;dirty=false;after()}
- tx.objectStore('local').put(next,'v1')
+function blocked(){app.textContent='Não foi possível abrir seus dados com segurança. Feche e reabra o app sem desinstalar ou limpar os dados.'}
+request.onerror=blocked
+request.onsuccess=()=>{
+ db=request.result
+ const tx=db.transaction('local','readwrite'),store=tx.objectStore('local')
+ const current=store.get('v1'),health=store.get('health'),release=store.get('release'),snap=store.get('checkpoint')
+ tx.onabort=blocked
+ snap.onsuccess=()=>{
+  try{
+   D=current.result
+   cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
+   if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
+   checkpoint=!!snap.result
+   if(release.result?.version!=='3.2'){
+    if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
+    store.put(cache,'health')
+    store.put({version:'3.2',profile:!!D},'release')
+   }
+  }catch{tx.abort()}
+ }
+ tx.oncomplete=()=>{loaded=true;draw();flushSync()}
+}
+function recover(){
+ if(!checkpoint||busy||!confirm('Voltar aos dados salvos antes da atualização? Os dados atuais ficarão disponíveis para desfazer essa troca.'))return
+ busy=true
+ const tx=db.transaction('local','readwrite'),st=tx.objectStore('local'),get=st.get('checkpoint')
+ get.onsuccess=()=>{
+  let old=get.result
+  if(!old?.data?.r||!old.health){tx.abort();return}
+  st.put({data:D,health:cache,created:Date.now()},'checkpoint')
+  st.put(old.data,'v1');st.put(old.health,'health')
+ }
+ tx.onabort=()=>{busy=false;toast('Não foi possível recuperar. Dados mantidos.');flushSync()}
+ tx.oncomplete=()=>{busy=false;D=get.result.data;cache=get.result.health;go(0);toast('Histórico recuperado');flushSync()}
+}
+function save(next,after=()=>go(0),newHealth){
+ if(busy||!loaded)return;busy=true
+ let tx=db.transaction('local','readwrite'),st=tx.objectStore('local')
+ tx.onabort=()=>{busy=false;toast('Não foi possível salvar. Confira o espaço livre.');flushSync()}
+ tx.oncomplete=()=>{busy=false;D=next;if(newHealth)cache=newHealth;dirty=false;after();flushSync()}
+ st.put(next,'v1')
+ st.put({version:'3.2',profile:true},'release')
+ if(newHealth)st.put(newHealth,'health')
 }
 function merge(){
  base={}
@@ -219,7 +260,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<div class="lead cap">${ico('bolt')} Ritmo 27</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de 2027</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form>${restore}<p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${fmt(D.b)} kg iniciais · Meta ${fmt(D.g)} kg · Extra ${fmt(D.x)} kg</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de bike por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo 27 · Versão 3.1</p>`
+ return head('Perfil')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${fmt(D.b)} kg iniciais · Meta ${fmt(D.g)} kg · Extra ${fmt(D.x)} kg</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de bike por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo 27 · Versão 3.2</p>`
 }
 function settings(){
  let p=pref()
@@ -384,8 +425,8 @@ async function restoreFile(el){
  try{
   let data=JSON.parse(await f.text()),v=validate(data),hc=data.health??{}
   if(D&&!confirm('Substituir os dados atuais pelos do backup?'))return
-  let raw=JSON.stringify(hc);localStorage.setItem('staging',raw);localStorage.removeItem('staging')
-  save(v,()=>{cache=hc;localStorage.setItem('sync',raw);go(0);toast('Backup restaurado');Ritmo.refresh()})
+
+  save(v,()=>{go(0);toast('Backup restaurado');Ritmo.refresh()},hc)
  }catch{toast('Backup inválido ou sem espaço. Dados preservados.')}
 }
 app.addEventListener('keydown',e=>{if(e.target.getAttribute('role')==='button'&&e.key==='Enter')e.target.click()})
