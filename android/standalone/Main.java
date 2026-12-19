@@ -29,6 +29,13 @@ public class Main extends Activity {
  public void onCreate(Bundle state){
   super.onCreate(state);hc=getSystemService(HealthConnectManager.class);
   web=new WebView(this);setContentView(web);
+  getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+   android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+    if(!ready){moveTaskToBack(true);return;}
+    web.evaluateJavascript("typeof window.ritmoBack==='function' && window.ritmoBack()", value -> {
+     if("false".equals(value)&&!isFinishing()&&!isDestroyed())moveTaskToBack(true);
+    });
+   });
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);
   web.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
