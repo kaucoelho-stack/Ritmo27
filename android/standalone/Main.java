@@ -15,7 +15,7 @@ import java.util.concurrent.*;
 import org.json.JSONObject;
 
 public class Main extends Activity {
- static final String[] P={"android.permission.health.READ_STEPS","android.permission.health.READ_EXERCISE","android.permission.health.READ_NUTRITION"};
+ static final String[] P={"android.permission.health.READ_STEPS","android.permission.health.READ_EXERCISE","android.permission.health.READ_NUTRITION","android.permission.health.READ_WEIGHT","android.permission.health.READ_BODY_FAT","android.permission.health.READ_LEAN_BODY_MASS","android.permission.health.READ_SLEEP"};
  WebView web; boolean ready,busy;
  HealthConnectManager hc;
  ValueCallback<Uri[]> callback;
@@ -23,7 +23,7 @@ public class Main extends Activity {
  public static class Policy extends Activity {
   public void onCreate(Bundle state){
    super.onCreate(state); TextView text=new TextView(this);text.setPadding(40,80,40,40);text.setTextSize(18);
-   text.setText("Ritmo 27 • Privacidade\n\nO app lê apenas passos, exercícios e nutrição autorizados na Conexão Saúde. Ao abrir, atualiza os últimos 7 dias e mantém seu histórico no aparelho. Nenhum dado é enviado para servidores. Backups incluem fotos e histórico sem senha. Você pode revogar o acesso na Conexão Saúde e apagar os dados nas configurações do app.");setContentView(text);
+   text.setText("Ritmo • Privacidade\n\nO app lê os dados autorizados de exercício, passos, nutrição, peso, composição corporal e sono. Lembretes e histórico são locais. Ao abrir, atualiza os últimos 7 dias e mantém seu histórico no aparelho. Nenhum dado é enviado para servidores. Backups incluem fotos e histórico sem senha. Você pode revogar o acesso na Conexão Saúde e apagar os dados nas configurações do app.");setContentView(text);
   }
  }
  public void onCreate(Bundle state){
@@ -47,7 +47,7 @@ public class Main extends Activity {
     }
     return new WebResourceResponse("text/plain","UTF-8",null);
    }
-   public void onPageFinished(WebView v,String url){ready=true;sync();}
+   public void onPageFinished(WebView v,String url){ready=true;sync();resumeUI();}
   });
   web.setWebChromeClient(new WebChromeClient(){
    public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams f){
@@ -57,6 +57,22 @@ public class Main extends Activity {
   });
   web.addJavascriptInterface(new Object(){
    @JavascriptInterface public void authorize(){runOnUiThread(()->requestPermissions(P,3));}
+   @JavascriptInterface public boolean configure(String json){return Alerts.update(Main.this,json);}
+   @JavascriptInterface public String events(){return Alerts.prefs(Main.this).getString("queue","{}");}
+   @JavascriptInterface public void ack(String json){synchronized(Alerts.class){try{
+    var p=Alerts.prefs(Main.this);var q=new JSONObject(p.getString("queue","{}"));
+    var ids=new org.json.JSONArray(json);for(int i=0;i<ids.length();i++)q.remove(ids.getString(i));
+    p.edit().putString("queue",q.toString()).apply();
+   }catch(Exception ignored){}}}
+   @JavascriptInterface public boolean enabled(){return Alerts.enabled(Main.this);}
+   @JavascriptInterface public boolean exact(){return Alerts.exact(Main.this);}
+   @JavascriptInterface public void allow(){runOnUiThread(()->{
+    if(checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},4);
+    else startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+   });}
+   @JavascriptInterface public void precise(){runOnUiThread(()->{try{
+    startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));
+   }catch(Exception e){Toast.makeText(Main.this,"Ajuste em Alarmes e lembretes",Toast.LENGTH_LONG).show();}});}
    @JavascriptInterface public void refresh(){runOnUiThread(()->sync());}
    @JavascriptInterface public void policy(){runOnUiThread(()->startActivity(new Intent(Main.this,Policy.class)));}
    @JavascriptInterface public void download(String json){runOnUiThread(()->{
@@ -76,8 +92,19 @@ public class Main extends Activity {
    payload=null;
   }
  }
- public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);sync();}
- protected void onResume(){super.onResume();sync();}
+ public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);sync();resumeUI();}
+ protected void onResume(){super.onResume();sync();resumeUI();}
+ protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);resumeUI();}
+ void resumeUI(){
+  if(!ready)return;
+  String r=getIntent().getStringExtra("route");getIntent().removeExtra("route");
+  web.evaluateJavascript("window.onReturn&&window.onReturn("+JSONObject.quote(r==null?"":r)+")",null);
+ }
+ <T extends android.health.connect.datatypes.Record>T latest(TimeRangeFilter range,Class<T> cls)throws Exception{
+  CompletableFuture<ReadRecordsResponse<T>> f=new CompletableFuture<>();
+  hc.readRecords(new ReadRecordsRequestUsingFilters.Builder<>(cls).setTimeRangeFilter(range).setAscending(false).setPageSize(1).build(),getMainExecutor(),receiver(f));
+  var l=f.get(10,TimeUnit.SECONDS).getRecords();return l.isEmpty()?null:l.get(0);
+ }
  protected void onDestroy(){ready=false;web.destroy();super.onDestroy();}
  static <T> OutcomeReceiver<T,HealthConnectException> receiver(CompletableFuture<T> f){
   return new OutcomeReceiver<T,HealthConnectException>(){
@@ -95,7 +122,7 @@ public class Main extends Activity {
   new Thread(()->{
    JSONObject rows=new JSONObject();int n=0,mask=0;
    try{
-    boolean[] ok=new boolean[3];for(int j=0;j<3;j++)if(checkSelfPermission(P[j])==0){ok[j]=true;n++;mask|=1<<j;}
+    boolean[] ok=new boolean[P.length];for(int j=0;j<P.length;j++)if(checkSelfPermission(P[j])==0){ok[j]=true;n++;mask|=1<<j;}
     LocalDate today=LocalDate.now();ZoneId zone=ZoneId.systemDefault();
     for(int i=0;i<7&&n>0;i++){
      LocalDate d=today.minusDays(i);Instant start=d.atStartOfDay(zone).toInstant(),end=d.plusDays(1).atStartOfDay(zone).toInstant();
@@ -105,8 +132,18 @@ public class Main extends Activity {
      if(ok[2]){
       var kcal=total(range,NutritionRecord.ENERGY_TOTAL);var grams=total(range,NutritionRecord.PROTEIN_TOTAL);
       if(kcal!=null)row.put("k",Math.round(kcal.getInCalories()/1000));
+      var carb=total(range,NutritionRecord.TOTAL_CARBOHYDRATE_TOTAL);
+      var lip=total(range,NutritionRecord.TOTAL_FAT_TOTAL);
+      var fiber=total(range,NutritionRecord.DIETARY_FIBER_TOTAL);
+      if(carb!=null)row.put("carb",Math.round(carb.getInGrams()));
+      if(lip!=null)row.put("lip",Math.round(lip.getInGrams()));
+      if(fiber!=null)row.put("fiber",Math.round(fiber.getInGrams()));
       if(grams!=null)row.put("p",Math.round(grams.getInGrams()));
      }
+     if(ok[3]){var w=latest(range,WeightRecord.class);if(w!=null)row.put("w",Math.round(w.getWeight().getInGrams()/10)/100.0);}
+     if(ok[4]){var fat=latest(range,BodyFatRecord.class);if(fat!=null)row.put("fat",Math.round(fat.getPercentage().getValue()*10)/10.0);}
+     if(ok[5]){var lean=latest(range,LeanBodyMassRecord.class);if(lean!=null)row.put("lean",Math.round(lean.getMass().getInGrams()/100)/10.0);}
+     if(ok[6]){var sleep=total(range,SleepSessionRecord.SLEEP_DURATION_TOTAL);if(sleep!=null)row.put("sleep",Math.round(sleep/60000.0));}
      if(ok[1]){
       CompletableFuture<ReadRecordsResponse<ExerciseSessionRecord>> f=new CompletableFuture<>();
       hc.readRecords(new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class).setTimeRangeFilter(range).build(),getMainExecutor(),receiver(f));
