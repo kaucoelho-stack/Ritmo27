@@ -167,7 +167,13 @@ public class Main extends Activity {
         case EXERCISE_SESSION_TYPE_OTHER_WORKOUT->"other";
         default->"misc";
        };
-       sessions.put(new org.json.JSONArray().put(r.getStartTime().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm",Locale.ROOT))).put(kind).put(duration).put(r.getStartTime().atZone(zone).toLocalTime().toSecondOfDay()));
+       boolean namedStrength=false;
+       if(("other".equals(kind)||"misc".equals(kind))&&r.getTitle()!=null){
+        String title=java.text.Normalizer.normalize(r.getTitle().toString(),java.text.Normalizer.Form.NFD)
+         .replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+"," ").trim();
+        namedStrength=title.matches("aparelhos (de )?musculacao|musculacao|treino de (forca|musculacao)|weight machines|strength training|weight training");
+       }
+       sessions.put(new org.json.JSONArray().put(r.getStartTime().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm",Locale.ROOT))).put(kind).put(duration).put(r.getStartTime().atZone(zone).toLocalTime().toSecondOfDay()).put(namedStrength));
        switch(r.getExerciseType()){
         case EXERCISE_SESSION_TYPE_BIKING:case EXERCISE_SESSION_TYPE_BIKING_STATIONARY:bike+=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();break;
         case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING:case EXERCISE_SESSION_TYPE_WEIGHTLIFTING:force++;fm+=duration;break;
