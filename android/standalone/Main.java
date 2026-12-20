@@ -118,13 +118,19 @@ public class Main extends Activity {
         case EXERCISE_SESSION_TYPE_SOCCER->"soccer";
         case EXERCISE_SESSION_TYPE_BASKETBALL->"basket";
         case EXERCISE_SESSION_TYPE_WALKING->"walk";
-        case EXERCISE_SESSION_TYPE_RUNNING,EXERCISE_SESSION_TYPE_RUNNING_TREADMILL->"run";
+        case EXERCISE_SESSION_TYPE_RUNNING->"run";
+        case EXERCISE_SESSION_TYPE_RUNNING_TREADMILL->"tread";
+        case EXERCISE_SESSION_TYPE_ELLIPTICAL->"elliptical";
+        case EXERCISE_SESSION_TYPE_STAIR_CLIMBING,EXERCISE_SESSION_TYPE_STAIR_CLIMBING_MACHINE->"stairs";
+        case EXERCISE_SESSION_TYPE_SWIMMING_OPEN_WATER,EXERCISE_SESSION_TYPE_SWIMMING_POOL->"swim";
+        case EXERCISE_SESSION_TYPE_ROWING,EXERCISE_SESSION_TYPE_ROWING_MACHINE->"row";
+        case EXERCISE_SESSION_TYPE_HIKING->"hike";
         case EXERCISE_SESSION_TYPE_BIKING,EXERCISE_SESSION_TYPE_BIKING_STATIONARY->"bike";
         case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING,EXERCISE_SESSION_TYPE_WEIGHTLIFTING->"force";
         case EXERCISE_SESSION_TYPE_OTHER_WORKOUT->"other";
         default->"misc";
        };
-       sessions.put(new org.json.JSONArray().put(r.getStartTime().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm",Locale.ROOT))).put(kind).put(duration));
+       sessions.put(new org.json.JSONArray().put(r.getStartTime().atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm",Locale.ROOT))).put(kind).put(duration).put(r.getStartTime().atZone(zone).toLocalTime().toSecondOfDay()));
        switch(r.getExerciseType()){
         case EXERCISE_SESSION_TYPE_BIKING:case EXERCISE_SESSION_TYPE_BIKING_STATIONARY:bike+=Duration.between(r.getStartTime(),r.getEndTime()).getSeconds();break;
         case EXERCISE_SESSION_TYPE_STRENGTH_TRAINING:case EXERCISE_SESSION_TYPE_WEIGHTLIFTING:force++;fm+=duration;break;
