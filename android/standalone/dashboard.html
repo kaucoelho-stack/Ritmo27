@@ -13,7 +13,7 @@ input,textarea,select{width:100%;font-size:16px;color:var(--ink);margin-top:6px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,100%);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(22px);border-top:1px solid var(--line);padding:10px 7px calc(12px + env(safe-area-inset-bottom));z-index:3;gap:1px}nav button{flex:1;display:grid;justify-items:center;gap:4px;background:none;color:var(--muted);padding:5px 0;font-size:11px}nav button svg{width:23px;height:23px}nav .current{color:var(--a)}nav .plus{background:var(--a);color:var(--bg);border-radius:19px;flex:0 0 52px;height:50px;align-content:center}nav[hidden], [hidden]{display:none!important}
 #toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:22px;z-index:6;width:max-content;max-width:90%}
 .chart{display:block;width:100%;touch-action:pan-y}.chart text{font-size:10px;fill:var(--muted)}.fade{animation:in .24s ease-out}@keyframes in{from{opacity:.3;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:365px){main{padding:17px 12px 115px}.grid{gap:8px}.stat{padding:12px}.legend b{font-size:16px}.ico{width:30px;height:30px}.stat .num{font-size:23px}article{padding:15px}}
-.days{display:grid;grid-template-columns:repeat(7,1fr)}.wrap{flex-wrap:wrap}article{overflow-wrap:anywhere}input[type=time]{min-width:0}.days input{max-width:24px} [hidden]{display:none!important}.daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.daystrip button{padding:8px 1px;min-width:0;border-radius:14px;font-size:13px;background:var(--soft)}.daystrip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);color:var(--a)}.daystrip svg{display:block;margin:6px auto}.daystrip small{font-size:10px}</style>
+.days{display:grid;grid-template-columns:repeat(7,1fr)}.wrap{flex-wrap:wrap}article{overflow-wrap:anywhere}input[type=time]{min-width:0}.days input{max-width:24px} [hidden]{display:none!important}.daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.daystrip button{padding:8px 1px;min-width:0;border-radius:14px;font-size:13px;background:var(--soft)}.daystrip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);color:var(--a)}.daystrip svg{display:block;margin:6px auto}.daystrip small{font-size:10px}.den{background:radial-gradient(ellipse at 50% 39%,#5755ae,#262452 50%,#171630);color:white}.den p,.den small{color:#dfdcff}.mus{padding:9px;font-size:13px}.mus.selected{background:var(--a);color:var(--bg)}@keyframes floatPet{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:no-preference){.bob{animation:floatPet 3s ease-in-out infinite}}</style>
 <main id="view">Abrindo o Ritmo…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
 <script>
 'use strict'
@@ -62,10 +62,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.0'){
+   if(release.result?.version!=='4.2'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.0',profile:!!D},'release')
+    store.put({version:'4.2',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -90,7 +90,7 @@ function save(next,after=()=>go(0),newHealth){
  tx.onabort=()=>{busy=false;toast('Não foi possível salvar. Confira o espaço livre.');flushSync()}
  tx.oncomplete=()=>{busy=false;D=next;if(newHealth)cache=newHealth;dirty=false;after();flushSync()}
  st.put(next,'v1')
- st.put({version:'4.0',profile:true},'release')
+ st.put({version:'4.2',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -166,7 +166,7 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
@@ -174,6 +174,8 @@ function draw(keep=false){
  if(page===9)$('freq').onchange=()=>{$('weekdays').hidden=$('freq').value!=='weekly';$('everyBox').hidden=$('freq').value!=='interval'}
  }
  if(page!==12)reportIndex=0
+ if(page===15){$('form').oninput=()=>dirty=true;$('form').onsubmit=e=>{e.preventDefault();saveSplit()}}
+ if(page===2&&section==='t')$('t').onchange=()=>{let i=letters.indexOf($('t').value);$('muscles').value=split()[i]||'';syncGroups($('muscles'));dirty=true}
  scrollTo(0,keep?y:0)
 }
 
@@ -215,7 +217,7 @@ function home(){
  const p=pref(),ds=lastDays(7),v=base[today()]||{},pendingDays=ds.filter(d=>cache[d]?.other&&!D.r[d]?.t).reverse()
  return `<header><div><small class=cap>${date(today()).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</small><h1>${p.name?'Olá, '+esc(p.name.split(' ')[0]):'Meu dia'}</h1></div><button aria-label="Perfil" class=circle style="color:var(--a)" onclick="go(4)">${p.name?esc(p.name[0].toUpperCase()):icon('user')}</button></header>
  ${homeCards(`${activity()}${sportsCard(ds)}
- ${pendingDays.length?`<article><h3>Foi musculação?</h3><p>O relógio marcou como “outro treino”.</p>${pendingDays.map(d=>`<div class="row line"><b>${nice(d)}</b><div class=pair style="gap:4px">${['A','B','C','skip'].map(x=>`<button style="padding:10px 12px" onclick="classify('${d}','${x}')">${x==='skip'?'Não':x}</button>`).join('')}</div></div>`).join('')}<small>A · Peito e ombros &nbsp; B · Costas &nbsp; C · Pernas</small></article>`:''}
+ ${pendingDays.length?`<article><h3>Foi musculação?</h3>${pendingDays.map(d=>button(nice(d)+' · Classificar',"quick('t','"+d+"')")).join('')}</article>`:''}
  <div class="row section"><h2>Hoje</h2><button class=plain onclick="openPage(2,today())">Registrar +</button></div><div class=grid>${[['s','steps','b'],['cardio','bolt','d']].map(([k,ic,c])=>`<article class=stat onclick="chartFor('${k}')" role=button tabindex=0><div class=lead>${ico(ic,c)}${fields[k][0]}</div><div class=num>${fmt(k==='cardio'?(v.cardio??0):v[k])}<small>${k==='s'?'':fields[k][1]}</small></div>${spark(k,c)}</article>`).join('')}</div><p>Barras dos últimos 7 dias. Toque para explorar.</p>
 `)}
  
@@ -292,7 +294,7 @@ function diary(){
  let start=month+'-01',ds=all().filter(d=>d.startsWith(month)&&(!filter||base[d][filter])).reverse(),n=new Date(+month.slice(0,4),+month.slice(5),0).getDate()
  return head('Diário')+`<article id=calendar><div class=row><button class=circle aria-label="Mês anterior" onclick="shiftMonth(-1)">${icon('back')}</button><h3>${date(start).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><button class=circle aria-label="Próximo mês" onclick="shiftMonth(1)" ${month>=today().slice(0,7)?'disabled':''}>${icon('next')}</button></div><div class=days style="margin-top:15px">${[...'STQQSSD'].map(c=>'<small>'+c+'</small>').join('')}${'<i></i>'.repeat((date(start).getDay()+6)%7)}${Array.from({length:n},(_,i)=>{let d=offset(start,i),z=base[d];return `<button class="${d===today()?'today':''}" ${d>today()?'disabled':''} onclick="showDay('${d}')">${i+1}<div style="height:11px;line-height:8px">${[z?.t,z?.seconds,z?.w,z?.sports].map((v,j)=>v?`<i class=dot style="--color:var(--${['c','d','b','a'][j]})"></i>`:'').join('')}</div></button>`}).join('')}</div><div class="center wrap" style="margin-top:12px"><small style="color:var(--c)">● Força</small><small style="color:var(--d)">● Aeróbico</small><small style="color:var(--b)">● Peso</small><strong>● Esportes</strong></div></article>
  <div class=scroll>${Object.entries({'':'Tudo',training:'Treinos',sports:'Esportes',w:'Peso',a:'Aplicações',f:'Fotos',k:'Nutrição',c:'Cintura'}).map(([k,l])=>`<button class="${filter===k?'selected':''}" onclick="filter='${k}';draw(true)">${l}</button>`).join('')}</div>
- ${ds.map(d=>{let z=base[d];return `<article><div class=row><h3>${nice(d)} ${z.t?'· '+(z.t==='Força'?z.t:'Treino '+z.t):''}</h3><button class=plain onclick="openPage(2,'${d}')">Editar</button></div>${sessions(d)}${Object.keys(fields).filter(k=>k!=='workouts'&&k!=='e'&&k!=='cardio'&&z[k]!=null).map(k=>`<div class="row line"><small>${fields[k][0]}${cache[d]?.[k]!=null&&D.r[d]?.[k]==null?' · Auto':''}</small><b>${fmt(z[k])} ${k==='s'?'':fields[k][1]}</b></div>`).join('')}${z.minutes?'<p>Força · '+z.minutes+' min</p>':''}${z.other&&!D.r[d]?.t?'<p>Treino sem classificação</p>':''}<p style="overflow-wrap:anywhere">${esc(z.note)}</p>${z.f?`<img loading=lazy src="${z.f}">`:''}</article>`}).join('')||'<p>Sem registros para esse filtro neste mês.</p>'}`
+ ${ds.map(d=>{let z=base[d];return `<article><div class=row><h3>${nice(d)} ${z.t?'· '+(z.t==='Força'?z.t:'Treino '+z.t):''}</h3><button class=plain onclick="openPage(2,'${d}')">Editar</button></div>${esc(z.muscles)}${sessions(d)}${Object.keys(fields).filter(k=>k!=='workouts'&&k!=='e'&&k!=='cardio'&&z[k]!=null).map(k=>`<div class="row line"><small>${fields[k][0]}${cache[d]?.[k]!=null&&D.r[d]?.[k]==null?' · Auto':''}</small><b>${fmt(z[k])} ${k==='s'?'':fields[k][1]}</b></div>`).join('')}${z.minutes?'<p>Força · '+z.minutes+' min</p>':''}${z.other&&!D.r[d]?.t?'<p>Treino sem classificação</p>':''}<p style="overflow-wrap:anywhere">${esc(z.note)}</p>${z.f?`<img loading=lazy src="${z.f}">`:''}</article>`}).join('')||'<p>Sem registros para esse filtro neste mês.</p>'}`
 }
 function album(){
  let photos=entries('f')
@@ -306,11 +308,11 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Ritmo?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Ritmo</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo · Versão 4.1</p>`
+ return head('Perfil')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo · Versão 4.2</p>`
 }
 function settings(){
  let p=pref()
- return head('Personalizar')+`<form id=form><article><h3>Aparência</h3><label>Tema<select id=theme>${Object.entries({dark:'Escuro',light:'Claro',auto:'Seguir o sistema'}).map(([k,v])=>`<option value="${k}" ${p.theme===k?'selected':''}>${v}</option>`).join('')}</select></label><p>Cor de destaque</p><div class=row>${['#b7a5ff','#57e5d2','#ff987f','#f7cc6d'].map((c,i)=>`<button aria-label="${['Lavanda','Menta','Coral','Mel'][i]}" class="circle tone" type=button style="background:${c};color:#19192a" onclick="toneChoice(this,'${'abcd'[i]}')">${p.tone==='abcd'[i]?icon('tick'):''}</button>`).join('')}<input hidden id=tone value="${p.tone}"></div>${[['showFood','Nutrição na tela Hoje'],['showXP','Nível na tela Hoje']].map(([k,l])=>`<label class="row line">${l}<input id="${k}" type=checkbox ${p[k]?'checked':''}></label>`).join('')}</article><article><h3>Perfil e metas</h3>${goals()}</article><article><h3>Atividade</h3>${slider('steps','Passos por dia',p.steps,500,30000,500,'passos')}${slider('lift','Força por semana',p.lift,1,7,1,'dias')}${slider('bike','Aeróbico por semana',p.bike,5,600,5,'min')}</article><button class=primary>Salvar ajustes</button></form>`
+ return head('Personalizar')+`<form id=form><article><h3>Aparência</h3><label>Tema<select id=theme>${Object.entries({dark:'Escuro',light:'Claro',auto:'Seguir o sistema'}).map(([k,v])=>`<option value="${k}" ${p.theme===k?'selected':''}>${v}</option>`).join('')}</select></label><p>Cor de destaque</p><div class=row>${['#b7a5ff','#57e5d2','#ff987f','#f7cc6d'].map((c,i)=>`<button aria-label="${['Lavanda','Menta','Coral','Mel'][i]}" class="circle tone" type=button style="background:${c};color:#19192a" onclick="toneChoice(this,'${'abcd'[i]}')">${p.tone==='abcd'[i]?icon('tick'):''}</button>`).join('')}<input hidden id=tone value="${p.tone}"></div>${[['showFood','Nutrição na tela Hoje'],['showXP','Guardião na tela Hoje']].map(([k,l])=>`<label class="row line">${l}<input id="${k}" type=checkbox ${p[k]?'checked':''}></label>`).join('')}</article><article><h3>Perfil e metas</h3>${goals()}</article><article><h3>Atividade</h3>${slider('steps','Passos por dia',p.steps,500,30000,500,'passos')}${slider('lift','Força por semana',p.lift,1,7,1,'dias')}${slider('bike','Aeróbico por semana',p.bike,5,600,5,'min')}</article><button class=primary>Salvar ajustes</button></form>`
 }
 function toneChoice(el,k){document.querySelectorAll('.tone').forEach(e=>e.innerHTML='');el.innerHTML=icon('tick');$('tone').value=k;dirty=true}
 function weightSlide(n){
@@ -383,7 +385,7 @@ function editor(){
  w:()=>`${inp('w')}<div class=row><button type=button class=circle aria-label="Diminuir peso" onclick="weightSlide(+($('w').value||${ref})-.1)">−</button><input type=range min="${Math.max(20,Math.floor(ref-5))}" max="${Math.min(500,Math.ceil(ref+5))}" value="${ref}" id=scale step=0.1 aria-label="Peso" oninput="weightSlide(+this.value)"><button type=button class=circle aria-label="Aumentar peso" onclick="weightSlide(+($('w').value||${ref})+.1)">+</button></div><p>O ajuste é de 100 g por toque.</p>`,
  c:()=>inp('c'),m:()=>`<p>Os valores do relógio entram automaticamente. Corrija aqui apenas bicicleta e passos. As outras modalidades são importadas separadamente.</p>${inp('m')}${inp('s')}`,
  water:()=>inp('water')+'<small>Total do dia em ml</small>',fat:()=>inp('fat'),lean:()=>inp('lean'),sleep:()=>inp('sleep'),
- t:()=>`<p>A · Peito, ombros e tríceps<br>B · Costas e bíceps &nbsp; C · Pernas</p><input hidden id=t value="${z.t||''}"><div class=segments>${['','A','B','C','skip'].map((k,i)=>`<button type=button class="${(z.t||'')===k?'selected':''}" onclick="pickTrain(this,'${k}')">${['Auto','A','B','C','Não'][i]}</button>`).join('')}</div>${sessions(day)}`,
+ t:()=>trainForm(z),
  food:()=>`<div class=grid>${inp('k')}${inp('p')}${inp('carb')}${inp('lip')}${inp('fiber')}</div>${check('complete','Alimentação do dia completa',z.complete)}<label class=row>Registrar fome<input id=hasH type=checkbox ${z.h!=null?'checked':''} onchange="$('hungry').hidden=!this.checked"></label><div id=hungry ${z.h==null?'hidden':''}>${slider('h','Fome',z.h??5,0,10,1,'/10')}</div>`,
  a:()=>inp('a')+'<small>Somente para registrar uma aplicação já feita.</small>',
  note:()=>`<label>Anotações<textarea id=note maxlength=600>${esc(z.note)}</textarea></label>`,
@@ -391,7 +393,7 @@ function editor(){
  }[section]()
  return start+`<article>${body}<button class="primary full">Salvar ${sections[section][0].toLowerCase()}</button></article></form>${(section==='media'?mediaIndex>=0:keys().some(k=>z[k]!=null&&z[k]!==''))?'<button class="full danger" onclick="removePart()">Excluir somente este registro</button>':''}`
 }
-function keys(){return ({m:['s','m'],food:['k','p','h','carb','lip','fiber','complete'],media:['media','e']})[section]||[section]}
+function keys(){return ({t:['t','muscles'],m:['s','m'],food:['k','p','h','carb','lip','fiber','complete'],media:['media','e']})[section]||[section]}
 function persist(z){
  let r={...D.r}
  if(Object.values(z).some(v=>v!==''&&v!=null))r[day]=z;else delete r[day]
@@ -422,6 +424,7 @@ async function savePart(){
   for(let k of keys()){
    if(k==='complete'){if($(k).checked)z.complete=1;else delete z.complete;continue}
    let v=$(k).value.trim()
+   if(k==='muscles'){if(v&&z.t!=='skip'){z.muscles=v;if(!z.t)z.t='Livre'}else delete z.muscles;continue}
    if(!v||(k==='h'&&!$('hasH').checked))delete z[k];else z[k]=['note','t'].includes(k)?v:+v
   }
   if(!keys().some(k=>z[k]!=null)&&!keys().some(k=>D.r[day]?.[k]!=null))return toast('Preencha o registro ou volte.')
@@ -453,7 +456,8 @@ function validate(v){
    for(let [k,n] of Object.entries(z)){
     if(group===v.r){
      if(k==='media'&&Array.isArray(n)&&n.every(x=>x&&types.includes(x.kind)&&typeof x.title==='string'&&x.title.length<=100&&(x.kind==='Filme'?Number.isSafeInteger(x.pos):Number.isSafeInteger(x.ep)&&(x.legacy===true||Number.isSafeInteger(x.season)))))continue
-     if(k==='t'&&['','A','B','C','skip'].includes(n))continue
+     if(k==='muscles'&&typeof n==='string'&&n.length<=300)continue
+     if(k==='t'&&['',...letters,'Livre','skip'].includes(n))continue
      if(k==='note'&&typeof n==='string'&&n.length<=600)continue
      if(k==='f'&&typeof n==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(n))continue
      if(k==='complete'&&n===1)continue
@@ -634,7 +638,7 @@ function saveMed(){
 
 Object.assign(fields,{water:['Água','ml',0,30000],carb:['Carboidratos','g',0,5000],lip:['Gorduras','g',0,5000],fiber:['Fibras','g',0,1000],fat:['Gordura corporal','%',0,100],lean:['Massa magra','kg',0,500],sleep:['Sono','min',0,1440]})
 Object.assign(sections,{water:['Água','plus','b'],fat:['Gordura corporal','scale','c'],lean:['Massa magra','scale','a'],sleep:['Sono','book','a']})
-const cards={daily:'Metas do dia',month:'Meta mensal',weight:'Peso',radar:'Radar semanal',activity:'Atividade',meds:'Medicamentos',food:'Alimentação',water:'Água',sleep:'Sono',xp:'Conquistas',photos:'Fotos'}
+const cards={daily:'Metas do dia',month:'Meta mensal',weight:'Peso',radar:'Radar semanal',activity:'Atividade',meds:'Medicamentos',food:'Alimentação',water:'Água',sleep:'Sono',xp:'Guardião e arena',photos:'Fotos'}
 const targets=['water','k','p','carb','lip','fiber'],modes={loss:'Perder peso',maintain:'Manter peso',gain:'Ganhar massa magra',fit:'Condicionamento'}
 const year=()=>D?.plan?.year||2027,mode=()=>D?.plan?.mode||'loss'
 const order=()=>[...new Set([...(D.plan?.order?.includes('daily')?[]:['daily']),...(D.plan?.order||[]),...Object.keys(cards)])]
@@ -681,7 +685,7 @@ function metrics(title,keys,part){
  return `<article><div class=row><h3>${title}</h3>${buttonSmall('Registrar +',"quick('"+part+"',today())")}</div>${keys.map(k=>`<button class="row full" onclick="chartFor('${k}')"><span>${fields[k][0]}</span><strong>${fmt(base[today()]?.[k])}${D.plan?.[k]?' / '+fmt(D.plan[k]):''} ${fields[k][1]}</strong></button>`).join('')}${part==='food'?'<small>'+(D.r[today()]?.complete?'Dia confirmado':'Dados possivelmente parciais')+'</small>':''}</article>`
 }
 function homeCards(activityHTML){
- let map={daily:dailyCard(today(),true),month:monthly(),weight:mode()==='loss'?hero():metrics('Peso',['w','lean','fat'],'w'),activity:activityHTML,radar:radar(lastDays(7)),food:metrics('Alimentação',targets.slice(1),'food'),water:metrics('Hidratação',['water'],'water'),sleep:metrics('Descanso',['sleep'],'sleep'),xp:xpCard(),photos:button('Comparar fotos','openPage(7)'),meds:todayMeds()}
+ let map={daily:dailyCard(today(),true),month:monthly(),weight:mode()==='loss'?hero():metrics('Peso',['w','lean','fat'],'w'),activity:activityHTML,radar:radar(lastDays(7)),food:metrics('Alimentação',targets.slice(1),'food'),water:metrics('Hidratação',['water'],'water'),sleep:metrics('Descanso',['sleep'],'sleep'),xp:petCard(),photos:button('Comparar fotos','openPage(7)'),meds:todayMeds()}
  return order().filter(visible).map(k=>map[k]).join('')
 }
 
@@ -700,7 +704,7 @@ function extras(v){
  }
  if(plan&&(!Number.isInteger(plan.dailyCardio??0)||typeof (plan.liftDays??'')!=='string'||typeof plan.mode!=="string"||!Object.hasOwn(modes,plan.mode)||!Number.isInteger(plan.year)||!plan.order.every(k=>Object.hasOwn(cards,k))||!Array.isArray(plan.hide)||!targets.concat('target').every(k=>plan[k]==null||Number.isFinite(plan[k]))))throw Error()
  for(let a of Object.values(alerts)){if(!validTime(a.time)||typeof a.days!=='string'||!/^[0-6]*$/.test(a.days))throw Error();a.on=false}
- return {meds,log,plan,alerts}
+ return {...checkGame(v),meds,log,plan,alerts}
 }
 
 
@@ -732,13 +736,13 @@ function trainingList(d){
  let lift=type==='force'||(type==='other'&&z.other===1&&z.t&&!z.force)
  if(lift)hasLift=true
  if(type==='bike')hasBike=true
- let label=lift?'Musculação'+(['A','B','C'].includes(z.t)?' · '+z.t:''):sportNames[type]||'Exercício'
+ let label=lift?'Musculação'+(letters.includes(z.t)?' · '+z.t:''):sportNames[type]||'Exercício'
  let note=type==='bike'&&manual.m!=null?' · corrigido no total':lift&&manual.t==='skip'?' · fora da meta':''
  return `<div class="row line"><div><b>${label}</b><br><small>${time} · Relógio / app${note}</small></div><b>${duration(seconds)}</b></div>`
  })
  if(!hasLift&&z.t)rows.push(`<div class="row line"><b>Musculação ${z.t==='Força'?'':z.t}</b><small>${z.minutes?z.minutes+' min':'Sem duração'}</small></div>`)
  if((!hasBike||manual.m!=null)&&z.m)rows.push(`<div class="row line"><b>Bicicleta${manual.m!=null?' · manual':''}</b>${fmt(z.m)} min</div>`)
- return `<article><h3>Treinos · ${nice(d)}</h3><p>Aeróbico · ${duration(z.seconds||0)}<br>Força · ${z.minutes?fmt(z.minutes)+' min':z.t?'Registrada sem duração':'Sem registro'}</p>${rows.join('')||'<small>Nenhum treino registrado neste dia.</small>'}${z.overlap?'<p>O total aeróbico desconta horários sobrepostos.</p>':''}</article>`
+ return `<article><h3>Treinos · ${nice(d)}</h3><p>Aeróbico · ${duration(z.seconds||0)}<br>Força · ${z.minutes?fmt(z.minutes)+' min':z.t?'Registrada sem duração':'Sem registro'}</p>${z.muscles?'<p>'+esc(z.muscles)+'</p>':''}${button('Editar musculação',"quick('t','"+d+"')")}${rows.join('')||'<small>Nenhum treino registrado neste dia.</small>'}${z.overlap?'<p>O total aeróbico desconta horários sobrepostos.</p>':''}</article>`
 }
 function dayView(){
  return head('Meu dia')+`<div class=row>${buttonSmall('‹ Anterior','showDay(offset(day,-1))')}${day<today()?buttonSmall('Próximo ›','showDay(offset(day,1))'):''}</div>`+dailyCard(day)+trainingList(day)
@@ -764,6 +768,132 @@ function selectDate(d){
  }
  }
  if($('graphDay'))$('graphDay').innerHTML=graphDay(d)
+}
+
+
+const groups=['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraços','Abdômen','Lombar','Quadríceps','Posteriores','Glúteos','Panturrilhas','Adutores','Abdutores']
+const letters='ABCDEFG'.split(''),defaultSplit=['Peito, Ombros, Tríceps','Costas, Bíceps','Quadríceps, Posteriores, Glúteos, Panturrilhas','','','','']
+const split=()=>D.split||defaultSplit
+function muscles(n,val){
+ return `<div class="wrap" style="display:flex;gap:6px;margin:12px 0">${groups.map(g=>`<button type=button class="mus ${val.split(', ').includes(g)?'selected':''}" onclick="toggleGroup('${n}',this)">${g}</button>`).join('')}</div><input id="${n}" aria-label="Grupos e exercícios" value="${esc(val)}" maxlength=300 placeholder="Grupos ou exercícios separados por vírgula" oninput="syncGroups(this)">`
+}
+function syncGroups(el){for(let b of el.previousElementSibling.children)b.classList.toggle('selected',el.value.split(',').map(s=>s.trim()).includes(b.textContent))}
+function toggleGroup(n,b){
+ let el=$(n),a=new Set(el.value.split(',').map(x=>x.trim()).filter(Boolean)),g=b.textContent
+ if(a.has(g))a.delete(g);else a.add(g)
+ let value=[...a].join(', ');if(value.length>300)return toast('Limite de 300 caracteres')
+ el.value=value;syncGroups(el);dirty=true
+}
+function planner(){
+ return head('Minha divisão')+`<form id=form><article>${slider('count','Dias de força por semana',pref().lift,1,7,1,'dias')}<p>Em quais dias quer ver o anel de força?</p>${weekdays('gym',D.plan?.liftDays??'135')}</article><p>Configure até sete treinos. Ao registrar, você pode ajustar o que fez naquele dia.</p>${letters.map((l,i)=>`<details><summary>Treino ${l} · ${esc(split()[i]||'Criar')}</summary>${muscles('split'+i,split()[i])}</details>`).join('')}<button class="primary full">Salvar divisão</button></form>`
+}
+function saveSplit(){
+ let plan={mode:'loss',year:2027,order:order(),hide:['photos'],...D.plan,liftDays:readDays('gym')}
+ let r={...D.r}
+ for(let [d,z] of Object.entries(r))if(letters.includes(z.t)&&z.muscles==null)r[d]={...z,muscles:split()[letters.indexOf(z.t)]}
+ save({...D,r,plan,prefs:{...pref(),lift:+$('count').value},split:letters.map((l,i)=>$('split'+i).value.trim())},finish)
+}
+function trainForm(z){
+ return `<p>Escolha uma ficha ou registre um treino livre. Alterações aqui valem só para esta data.</p>${choose('t','Treino realizado',{'':'Automático',...Object.fromEntries(letters.map((l,i)=>[l,l+' · '+esc(split()[i]||'Personalizar')])),Livre:'Treino livre',skip:'Não foi musculação'},z.t||'')}<div id=customLift>${muscles('muscles',z.muscles??split()[letters.indexOf(z.t)]??'')}</div>${button('Editar divisão semanal','openPage(15)')}${sessions(day)}`
+}
+const loot=[
+ ['Boné solar','head',30,'Estilo'],['Coroa lunar','head',80,'Estilo'],
+ ['Lâmina de luz','hand',50,'+2 ataque'],['Martelo de plasma','hand',110,'+4 ataque'],
+ ['Visor neon','face',60,'Estilo'],['Escudo orbital','shield',80,'+3 defesa']]
+function pet(){return {name:'Pingo',owned:[],gear:{},moves:'012',friends:[],...D.pet}}
+function stats(){
+ let days=all().filter(d=>d<=today()&&(base[d].l||base[d].seconds>0)),xp=sum('l',days)*50+days.filter(d=>base[d].seconds).length*25
+ let p=pet(),steps=days.filter(d=>base[d].l&&base[d].seconds>0).length
+ let week=offset(today(),-(date(today()).getDay()+6)%7),active=days.filter(d=>d>=week).length
+ let coins=days.length*20+steps*5-p.owned.reduce((a,i)=>a+loot[i][2],0)
+ let streak=0,end=days.at(-1)
+ if(end&&end>=offset(today(),-1))while(days.includes(offset(end,-streak)))streak++
+ return {xp,level:1+Math.floor(xp/250),days,coins,week,active,streak}
+}
+function bunny(g=pet().gear){
+ return `<svg viewBox="0 0 240 191" width="100%" style="max-width:260px;display:block;margin:auto" role=img aria-label="Coelho guardião">
+ <ellipse cx="119" cy="175" rx="68" ry="10" fill="#0e1439" opacity=".5"/>
+ <g class=bob stroke="#181636" stroke-width="4" stroke-linejoin="round">
+ <path fill="#8175d6" d="M89 115L50 162L119 152L180 165L148 112Z"/>
+ <ellipse fill="#9b8cef" cx="119" cy="139" rx="36" ry="33"/>
+ <path fill="#fff" d="M91 62Q57 3 85 7Q102 7 111 58M128 58Q144 -7 162 10Q178 22 148 65"/>
+ <path fill="#ff9db9" stroke="none" d="M95 56Q70 -12 106 54M132 55Q162 -12 145 58"/>
+ <rect x="63" y="46" width="112" height="83" rx="39" fill="#fcf8ff"/>
+ <rect x="73" y="67" width="92" height="47" rx="22" fill="#242341"/>
+ <path stroke="#61ffdd" stroke-width="8" stroke-linecap="round" d="M96 84v10M142 84v10"/>
+ <path stroke="#fff" fill="none" d="M112 96q7 8 14 0"/>
+ <path fill="#ffd16f" d="M119 132l10 11-10 13-10-13Z"/>
+ <g fill="#fff"><ellipse cx="91" cy="165" rx="20" ry="11"/><ellipse cx="147" cy="165" rx="20" ry="11"/><circle cx="79" cy="135" r="12"/><circle cx="161" cy="135" r="12"/></g>
+ ${g.head===1?'<path fill="#ffd16f" d="M92 55l-7-28 21 11 13-22 14 22 21-11-7 28Z"/>':g.head===0?'<path fill="#ff8265" d="M70 70q35-70 94-11l29 7Z"/>':''}
+ ${g.hand===2?'<path fill="#79ffec" d="M165 124l25-64 16-10 1 23-33 54 12 7-5 7-30-16 4-7Z"/>':g.hand===3?'<path stroke="#ffc676" stroke-width="9" d="M165 133l30-69"/><path fill="#886aff" d="M173 42l53 22-11 30-53-23Z"/>':''}
+ ${g.face===4?'<rect x="70" y="72" width="99" height="28" rx="12" fill="#79ddff66" stroke="#80fff1"/>':''}
+ ${g.shield===5?'<path fill="#6bb9ff" d="M32 116l27-10 27 10q-2 36-27 47-25-11-27-47Z"/><path fill="#fff" d="M59 116l11 14-11 18-11-18Z"/>':''}</g></svg>`
+}
+function petCard(){
+ let s=stats()
+ return `<article class=den><div class=row><b>${esc(pet().name)} · Nv. ${s.level}</b><b>◆ ${Math.max(0,s.coins)}</b></div>${bunny()}<div class=row><b>${s.active} dias ativos nesta semana</b><span>${s.xp} XP</span></div><div class=bar><i style="width:${s.xp%250/2.5}%;background:#7cfce0"></i></div><p>${s.days.at(-1)===today()?'Alimentado pelo treino de hoje!':'Descansando · o progresso fica salvo'}</p><button class="primary full" onclick="openPage(16)">Abrir arena e loja</button></article>`
+}
+function updatePet(change){save({...D,pet:{...pet(),...change}},()=>draw(true))}
+function equip(i){
+ let p=pet(),owned=[...p.owned],gear={...p.gear},[name,slot,cost]=loot[i]
+ if(!owned.includes(i)){
+ if(stats().coins<cost)return toast('Faltam moedas')
+ if(!confirm('Comprar '+name+' por '+cost+' moedas?'))return
+ owned.push(i)
+ }
+ if(gear[slot]===i)delete gear[slot];else gear[slot]=i
+ updatePet({owned,gear})
+}
+function power(x){return Math.min(x.level,15)+(x.gear.hand===3?4:x.gear.hand===2?2:0)+(x.gear.shield===5?3:0)}
+function player(){let {name,gear,moves}=pet(),{week,active,level}=stats();return {name,gear,moves,level,week,charge:Math.min(active,3)*10}}
+function code(x){return 'R1.'+btoa(encodeURIComponent(JSON.stringify(x)))}
+function validPlayer(x){
+ return x&&typeof x.name==='string'&&x.name.length<=20&&typeof x.moves==='string'&&/^[012]{3}$/.test(x.moves)&&Number.isInteger(x.level)&&x.level>0&&x.level<100000&&[0,10,20,30].includes(x.charge)&&/^\d{4}-\d\d-\d\d$/.test(x.week)&&x.gear?.constructor===Object&&Object.entries(x.gear).every(([s,i])=>Number.isInteger(i)&&loot[i]?.[1]===s)
+}
+function invite(){
+ try{
+ let raw=$('invite').value.trim(),x=JSON.parse(decodeURIComponent(atob(raw.slice(3))))
+ if(!raw.startsWith('R1.')||!validPlayer(x)||x.week!==stats().week||x.name===pet().name)throw Error()
+ let friends=[...pet().friends.filter(f=>f.week===x.week&&f.name!==x.name),x]
+ if(friends.length>4)return toast('Grupo cheio')
+ updatePet({friends})
+ }catch{toast('Use um código desta semana com outro nome.')}
+}
+const actions=['Ataque','Defesa','Finta']
+function duel(i){
+ let x=player(),y=i<0?{name:'Sentinela',moves:'201',gear:{},level:2}:pet().friends[i],a=0,b=0
+ let rounds=[...x.moves].map((m,j)=>{
+ let n=y.moves[j],diff=(+m-n+3)%3
+ let u=power(x)+(diff===1?22:0),v=power(y)+(diff===2?22:0)
+ a+=u;b+=v
+ return `<div class="row line"><b>${actions[m]} × ${actions[n]}</b><span>${u} × ${v}</span></div>`
+ })
+ $('fight').innerHTML=`<article class=den><h3>${a>b?'Vitória!':a===b?'Empate':'Derrota'} · ${a} × ${b}</h3><p>${esc(x.name)} × ${esc(y.name)}</p><div class=grid>${bunny(x.gear)}${bunny(y.gear||{head:1})}</div>${rounds.join('')}</article>`
+ $('fight').scrollIntoView({block:'center'})
+}
+
+
+function arena(){
+ let p=pet(),s=stats(),x=player(),team=[x,...p.friends.filter(y=>y.week===s.week)],damage=team.reduce((a,y)=>a+y.charge,0)
+ return head('Arena')+`<article class=den><div class=row><b>${esc(p.name)} · Nível ${s.level}</b><b>◆ ${Math.max(0,s.coins)}</b></div>${bunny()}<div class=row><b>${s.xp} XP</b><span>${s.streak} dias seguidos</span></div><p>+20 moedas por dia com treino e +5 ao completar força e aeróbico no mesmo dia. O saldo acompanha correções no histórico. Descansar preserva seu nível.</p></article>
+ <article><h3>Duelo · três rodadas</h3><p>Defesa vence ataque, finta vence defesa e ataque vence finta. Vantagem vale 22 pontos. Poder por rodada · ${power(x)}.</p><label>Nome do guardião<input id=nickname maxlength=20 value="${esc(p.name)}"></label>
+ ${[0,1,2].map(i=>choose('action'+i,'Rodada '+(i+1),actions,p.moves[i])).join('')}
+ <button class="primary full" onclick="updatePet({name:$('nickname').value.trim()||'Pingo',moves:[0,1,2].map(i=>$('action'+i).value).join('')})">Salvar nome e estratégia</button>
+ ${button('Treinar contra Sentinela','duel(-1)')}<small>Os duelos usam a estratégia salva.</small></article><div id=fight></div>
+ <article><h3>Chefe semanal · Titã de cristal</h3><p>Semana de ${nice(s.week)} · até 5 jogadores</p>
+ <svg viewBox="0 0 300 116" width="100%" aria-hidden="true"><rect width="300" height="116" rx="21" fill="#201c43"/><path fill="#433891" d="M0 82L62 40L41 87L121 60L172 80L254 32L237 71L300 42V116H0Z"/><g class=bob stroke="#bea7ff" stroke-width="2"><path fill="#7658ce" d="M78 100L64 38L113 62L150 8L186 62L235 38L221 100L185 92L150 111L111 92Z"/><path fill="#432f83" d="M150 8L118 79L150 110L182 79Z"/><path fill="#ffb87b" d="M129 67L143 73L144 79L129 76ZM171 67L157 73L156 79L171 76Z"/></g></svg><h2>${damage>=60?'Chefe derrotado!':(60-damage)+' PV restantes'}</h2><div class=bar><i style="width:${100*clamp(damage/60)}%;background:var(--c)"></i></div><p>Cada dia ativo causa 10 de dano, até 30 por pessoa. Junte forças com amigos. Reinicia na segunda.</p>
+ ${team.map(y=>`<div class="line row"><b>${esc(y.name)} · ${y.charge} pts</b>${y===x?'Você':buttonSmall('Duelar','duel('+p.friends.indexOf(y)+')') + buttonSmall('Sair','updatePet({friends:pet().friends.filter((_,i)=>i!=='+p.friends.indexOf(y)+')})')}</div>`).join('')}
+ <p>Partida local por códigos. Cada pessoa importa os códigos dos colegas. Use apelidos diferentes. Um novo código com o mesmo nome atualiza o anterior.</p>
+ <small>Compartilha apelido, nível, equipamento, estratégia, semana e pontos de atividade. Códigos podem ser lidos e alterados. Sem ranking oficial.</small>
+ <textarea id=share readonly>${code(x)}</textarea><button class=full onclick="$('share').select();toast(document.execCommand('copy')?'Código copiado':'Selecione e copie o código')">Copiar meu código</button>
+ <textarea id=invite maxlength=2000 placeholder="Cole o código do amigo"></textarea><button class="primary full" onclick="invite()">Adicionar ou atualizar</button></article>
+ <article><h3>Loja · ◆ ${Math.max(0,s.coins)}</h3>${loot.map(([name,slot,cost,desc],i)=>`<div class="row line"><div>${name}<br><small>${desc}</small></div><button onclick="equip(${i})">${p.owned.includes(i)?p.gear[slot]===i?'Tirar':'Equipar':'◆ '+cost}</button></div>`).join('')}</article>${button('Conquistas','openPage(6)')}`
+}
+function checkGame(v){
+ if(v.split&&(!Array.isArray(v.split)||v.split.length!==7||v.split.some(x=>typeof x!=='string'||x.length>300)))throw Error()
+ let p=v.pet
+ if(p&&(!validPlayer({...p,week:'2027-01-01',level:1,charge:0})||!Array.isArray(p.owned)||!p.owned.every(i=>Number.isInteger(i)&&loot[i])||!Array.isArray(p.friends)||p.friends.length>4||!p.friends.every(validPlayer)))throw Error()
+ return {split:v.split,pet:p}
 }
 
 </script></html>
