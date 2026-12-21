@@ -56,6 +56,10 @@ public class Main extends Activity {
    }
   });
   web.addJavascriptInterface(new Object(){
+   @JavascriptInterface public void healthSettings(){runOnUiThread(()->{
+    try{startActivity(new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS).putExtra(Intent.EXTRA_PACKAGE_NAME,getPackageName()));}
+    catch(RuntimeException ex){android.widget.Toast.makeText(Main.this,"Procure Conexão Saúde nos ajustes do Android.",android.widget.Toast.LENGTH_LONG).show();}
+   });}
    @JavascriptInterface public void authorize(){runOnUiThread(()->requestPermissions(P,3));}
    @JavascriptInterface public boolean configure(String json){return Alerts.update(Main.this,json);}
    @JavascriptInterface public String events(){return Alerts.prefs(Main.this).getString("queue","{}");}
