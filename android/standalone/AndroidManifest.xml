@@ -11,7 +11,7 @@
  <uses-permission android:name="android.permission.health.READ_SLEEP"/>
  <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS"/>
  <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE"/>
- <application android:label="Ritmo 27 Beta" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+ <application android:label="Beastly" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
   <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>
@@ -33,7 +33,7 @@
     <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
    </intent-filter>
   </receiver>
-  <receiver android:name="br.ritmo.app.Alerts$Widget" android:label="Ritmo · Semana" android:exported="false">
+  <receiver android:name="br.ritmo.app.Alerts$Widget" android:label="Beastly · Semana" android:exported="false">
    <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
   </receiver>
