@@ -13,7 +13,7 @@ Cada item é uma entrega testável. Os critérios sociais são propostas para va
 
 ## Primeiros passos
 
-- [ ] T01 Boas-vindas — Avançar, voltar ou pular as etapas opcionais. Reabrir o app sem repetir a configuração.
+- [ ] T01 Boas-vindas (4.13 em validação) — Avançar, voltar ou pular as etapas opcionais. Reabrir o app sem repetir a configuração.
 - [ ] T02 Central de conexões — Mostrar permissões e dados recebidos. Guiar a conexão com Samsung Health e MyFitnessPal sem indicar uma origem não verificada.
 - [ ] T03 Dicas na primeira visita — Explicar registro, gráficos, moedas e Arena uma vez. Permitir dispensar as dicas.
 - [ ] T04 Central de ajuda — Abrir pelo Perfil, consultar backup e privacidade e refazer o tutorial sem apagar dados.
