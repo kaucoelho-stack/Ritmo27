@@ -39,3 +39,11 @@ Cada item é uma entrega testável. Os critérios sociais são propostas para va
 - [ ] B03 Após C07, oferecer duelo assíncrono entre amigos com progressão validada.
 - [ ] B04 Criar disputa entre grupos com pontuação proporcional aos participantes.
 - [ ] B05 Criar chefe cooperativo semanal com contribuição por treino aprovado, limite diário e recompensas únicas.
+
+## Retrospectiva anual
+
+- [ ] R01 Apresentar o ano em telas deslizantes com o Guardião animado e os principais números.
+- [ ] R02 Celebrar recordes, vitórias e conquistas desbloqueadas.
+- [ ] R03 Visualizar a evolução mês a mês e comparar períodos com dados suficientes.
+- [ ] R04 Destacar oportunidades de melhoria e sugerir ações para o próximo ano.
+- [ ] R05 Permitir escolher um desafio e acompanhar seu progresso com recompensa em moedas.
