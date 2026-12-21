@@ -6,7 +6,7 @@ jar="$sdk/platforms/android-35/android.jar"
 bt="$sdk/build-tools/35.0.0"
 out=$(mktemp -d)
 mkdir -p "$out/classes" "$out/assets" "$out/res/drawable"
-sed 's/<manifest /<manifest package="br.ritmo.app.mobile" android:versionCode="16" android:versionName="4.8" /;s/<application /<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"\/><application android:enableOnBackInvokedCallback="true" android:icon="@drawable\/mark" /;s/\.Privacy/.Main$Policy/;s/android:name="\.Main/android:name="br.ritmo.app.Main/g' android/standalone/AndroidManifest.xml >"$out/AndroidManifest.xml"
+sed 's/<manifest /<manifest package="br.ritmo.app.mobile" android:versionCode="17" android:versionName="4.9" /;s/<application /<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"\/><application android:enableOnBackInvokedCallback="true" android:icon="@drawable\/mark" /;s/\.Privacy/.Main$Policy/;s/android:name="\.Main/android:name="br.ritmo.app.Main/g' android/standalone/AndroidManifest.xml >"$out/AndroidManifest.xml"
 if [ "${1:-}" = "--parallel" ]; then
   sed -i 's/package="br.ritmo.app.mobile"/package="br.ritmo.app.daily"/' "$out/AndroidManifest.xml"
 fi
@@ -26,7 +26,7 @@ javac --release 17 -cp "$jar" -d "$out/classes" android/standalone/Main.java and
 (cd "$out"; jar uf base.apk classes.dex)
 "$bt/zipalign" -f 4 "$out/base.apk" "$out/aligned.apk"
 if [ "${1:-}" = "--check" ]; then
-  "$bt/aapt" dump badging "$out/aligned.apk" | grep -F "package: name='br.ritmo.app.mobile' versionCode='16'"
+  "$bt/aapt" dump badging "$out/aligned.apk" | grep -F "package: name='br.ritmo.app.mobile' versionCode='17'"
   exit 0
 fi
 key="${RITMO_KEY:?Existing signing key required}"
