@@ -23,7 +23,7 @@ public class Main extends Activity {
  public static class Policy extends Activity {
   public void onCreate(Bundle state){
    super.onCreate(state); TextView text=new TextView(this);text.setPadding(40,80,40,40);text.setTextSize(18);
-   text.setText("Ritmo • Privacidade\n\nO app lê os dados autorizados de exercício, passos, nutrição, peso, composição corporal e sono. Lembretes e histórico são locais. Ao abrir, atualiza os últimos 7 dias e mantém seu histórico no aparelho. Nenhum dado é enviado para servidores. Backups incluem fotos e histórico sem senha. Você pode revogar o acesso na Conexão Saúde e apagar os dados nas configurações do app.");setContentView(text);
+   text.setText("Beastly • Privacidade\n\nO app lê os dados autorizados de exercício, passos, nutrição, peso, composição corporal e sono. Lembretes e histórico são locais. Ao abrir, atualiza os últimos 7 dias e mantém seu histórico no aparelho. Nenhum dado é enviado para servidores. Backups incluem fotos e histórico sem senha. Você pode revogar o acesso na Conexão Saúde e apagar os dados nas configurações do app.");setContentView(text);
   }
  }
  public void onCreate(Bundle state){
@@ -77,7 +77,7 @@ public class Main extends Activity {
    @JavascriptInterface public void refresh(){runOnUiThread(()->sync());}
    @JavascriptInterface public void policy(){runOnUiThread(()->startActivity(new Intent(Main.this,Policy.class)));}
    @JavascriptInterface public void download(String json){runOnUiThread(()->{
-    payload=json;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"ritmo-"+LocalDate.now()+".json"),2);
+    payload=json;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"beastly-"+LocalDate.now()+".json"),2);
    });}
   },"Ritmo");
   web.loadUrl("https://appassets.androidplatform.net/index.html");
