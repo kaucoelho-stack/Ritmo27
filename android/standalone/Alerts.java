@@ -21,7 +21,7 @@ public final class Alerts extends BroadcastReceiver {
    if(ids.length==0)return;
    int layout=c.getResources().getIdentifier("summary","layout",c.getPackageName());
    var views=new android.widget.RemoteViews(c.getPackageName(),layout);
-   views.setTextViewText(android.R.id.text1,"Ritmo · 7 dias até "+cfg.optString("stamp","hoje")+"\n"+cfg.optString("widget","Abrir resumo"));
+   views.setTextViewText(android.R.id.text1,"Beastly · 7 dias até "+cfg.optString("stamp","hoje")+"\n"+cfg.optString("widget","Abrir resumo"));
    Intent open=new Intent(c,Main.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("route","review");
    views.setOnClickPendingIntent(android.R.id.text1,PendingIntent.getActivity(c,10,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
    manager.updateAppWidget(ids,views);
@@ -77,7 +77,7 @@ public final class Alerts extends BroadcastReceiver {
   boolean med=r.optBoolean("med");
   Intent open=new Intent(c,Main.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("route",med?"med":r.optString("id"));
   var builder=new Notification.Builder(c,CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder)
-    .setContentTitle(med?"Ritmo · Lembrete pessoal":"Ritmo")
+    .setContentTitle(med?"Beastly · Lembrete pessoal":"Beastly")
     .setContentText(r.optString("label")+(low?" · Estoque baixo":""))
     .setVisibility(Notification.VISIBILITY_SECRET).setAutoCancel(true)
     .setContentIntent(PendingIntent.getActivity(c,k.hashCode(),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
