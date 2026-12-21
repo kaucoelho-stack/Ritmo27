@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:"><title>Ritmo</title>
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:"><title>Beastly</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 :root{--bg:#0d0e16;--panel:#1a1b27;--ink:#f8f8ff;--muted:#b4b6cb;--soft:#ffffff0e;--line:#ffffff12;--a:#b7a5ff;--b:#57e5d2;--c:#ff987f;--d:#f7cc6d;color-scheme:dark}
@@ -14,7 +14,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,
 #toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:22px;z-index:6;width:max-content;max-width:90%}
 .chart{display:block;width:100%;touch-action:pan-y}.chart text{font-size:10px;fill:var(--muted)}.fade{animation:in .24s ease-out}@keyframes in{from{opacity:.3;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:365px){main{padding:17px 12px 115px}.grid{gap:8px}.stat{padding:12px}.legend b{font-size:16px}.ico{width:30px;height:30px}.stat .num{font-size:23px}article{padding:15px}}
 .days{display:grid;grid-template-columns:repeat(7,1fr)}.wrap{flex-wrap:wrap}article{overflow-wrap:anywhere}input[type=time]{min-width:0}.days input{max-width:24px} [hidden]{display:none!important}.daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.daystrip button{padding:8px 1px;min-width:0;border-radius:14px;font-size:13px;background:var(--soft)}.daystrip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);color:var(--a)}.daystrip svg{display:block;margin:6px auto}.daystrip small{font-size:10px}.den{background:radial-gradient(ellipse at 50% 39%,#5755ae,#262452 50%,#171630);color:white}.den p,.den small{color:#dfdcff}.mus{padding:9px;font-size:13px}.mus.selected{background:var(--a);color:var(--bg)}@keyframes floatPet{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:no-preference){.bob{animation:floatPet 3s ease-in-out infinite}}.planChart{display:block;width:100%}.planChart text{font-size:10px;fill:var(--muted)}.metricGroups{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.metricGroups button{font-size:14px;padding:10px}</style>
-<main id="view">Abrindo o Ritmo…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
+<main id="view">Abrindo o Beastly…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), app=$('view'),bar=$('nav'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),fmt=n=>n==null?'—':Number(n.toFixed(2)).toLocaleString('pt-BR'),iso=d=>d.toLocaleDateString('sv-SE'),today=()=>iso(new Date),date=d=>new Date(d+'T12:00:00'),offset=(d,n)=>{let v=date(d);v.setDate(v.getDate()+n);return iso(v)},lastDays=(n,d=today())=>Array.from({length:n},(_,i)=>offset(d,i-n+1)),br=d=>d.split('-').reverse().join('/'),nice=d=>date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}),clamp=x=>Math.min(1,Math.max(0,x))
@@ -62,10 +62,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.5'){
+   if(release.result?.version!=='4.6'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.5',profile:!!D},'release')
+    store.put({version:'4.6',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -92,7 +92,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.5',profile:true},'release')
+ st.put({version:'4.6',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -336,10 +336,10 @@ const num=(id,label,value,min,max,step=.01,required=false,ph='')=>`<label>${labe
 const slider=(id,l,v,min,max,step,unit)=>`<label><div class=row>${l}<strong id="out${id}">${fmt(v)} ${unit}</strong></div><input aria-label="${l}" type=range min="${min}" max="${max}" step="${step}" id="${id}" value="${v}" oninput="$('out${id}').textContent=fmt(+this.value)+' ${unit}'"></label>`
 function goals(){return `<label>Como quer ser chamado?<input id=name maxlength=22 autocomplete=off placeholder="Seu nome" value="${esc(pref().name)}"></label>${num('b','Peso inicial · kg',D?.b,20,500,.01,true)}<div class=grid>${num('g','Meta de '+year()+' · kg',D?.g,20,500,.01,true)}${num('x','Meta extra · kg',D?.x,20,500,.01,true)}</div>`}
 const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><input hidden id=file type=file accept=".json,application/json" onchange="restoreFile(this)">`
-function setup(){return `<article><h3>Já usa o Ritmo?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Ritmo</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
+function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo · Versão 4.4</p>`
+ return head('Perfil')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.6</p>`
 }
 function settings(){
  let p=pref()
@@ -563,7 +563,7 @@ function schedule(){
  let rules=[],d=today(),w=entries('w').at(-1)
  for(let m of meds())if(m.state==='active'&&m.notify&&(!m.to||m.to>=d)){
   let {id,from,to,freq,every,days,times}=m
-  rules.push({id,from,to,freq,every,days,times,med:true,label:m.private?'Lembrete '+(meds().indexOf(m)+1)+' · Confira no Ritmo':m.name,low:!m.private&&low(m)})
+  rules.push({id,from,to,freq,every,days,times,med:true,label:m.private?'Lembrete '+(meds().indexOf(m)+1)+' · Confira no Beastly':m.name,low:!m.private&&low(m)})
  }
  for(let [id,[l,time,days,label]] of Object.entries(alerts)){
   let a=D.alerts?.[id];if(!a?.on)continue
@@ -609,7 +609,7 @@ function routine(){
  return head('Lembretes')+permissionBox()+`<form id=form>${Object.entries(alerts).map(([id,[l,time,days]])=>{
  const a=D.alerts?.[id]||{}
  return `<article>${check('on'+id,l,a.on)}<input type=time required aria-label="${l}" id="tm${id}" value="${esc(a.time||time)}">${id==='weight'?weekdays('wd',a.days??days):''}</article>`
- }).join('')}<p>O lembrete de pesagem é pulado se o peso já estiver registrado no Ritmo. Escolha só os avisos que desejar.</p><button class=primary>Salvar lembretes</button></form>`
+ }).join('')}<p>O lembrete de pesagem é pulado se o peso já estiver registrado no Beastly. Escolha só os avisos que desejar.</p><button class=primary>Salvar lembretes</button></form>`
 }
 function saveRoutine(){
  let list={}
@@ -978,7 +978,7 @@ function sessionControls(d,a){
 function rulePage(){
  let dates=all().reverse().filter(d=>cache[d]?.sessions?.some(a=>a[1]==='other'||a[1]==='misc'&&a[4]))
  return head('Classificar treinos')+`<article><h3>“Outro treino” conta como força?</h3><p>${D.forceSince?'Regra ativa desde '+br(D.forceSince):'Regra desligada. Confirme cada sessão sem identificação.'}</p>
- <p>O Ritmo tenta reconhecer “Aparelhos musculação” pelo título quando disponível. Se você ativar a regra, todo “Outro treino” genérico também contará como musculação. Confira as exceções abaixo.</p>
+ <p>O Beastly tenta reconhecer “Aparelhos musculação” pelo título quando disponível. Se você ativar a regra, todo “Outro treino” genérico também contará como musculação. Confira as exceções abaixo.</p>
  ${D.forceSince?button('Desativar regra','setRule(0)'):button('Ativar a partir de hoje','setRule(1)')}
  ${button('Incluir também o histórico','setRule(2)')}
  <small>Escolhas manuais têm prioridade. Desligar a regra recalcula apenas os registros automáticos. Nenhum dado do relógio é alterado.</small></article>
