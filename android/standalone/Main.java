@@ -15,7 +15,7 @@ import java.util.concurrent.*;
 import org.json.JSONObject;
 
 public class Main extends Activity {
- static final String[] P={"android.permission.health.READ_STEPS","android.permission.health.READ_EXERCISE","android.permission.health.READ_NUTRITION","android.permission.health.READ_WEIGHT","android.permission.health.READ_BODY_FAT","android.permission.health.READ_LEAN_BODY_MASS","android.permission.health.READ_SLEEP"};
+ static final String[] P={"android.permission.health.READ_STEPS","android.permission.health.READ_EXERCISE","android.permission.health.READ_NUTRITION","android.permission.health.READ_WEIGHT","android.permission.health.READ_BODY_FAT","android.permission.health.READ_LEAN_BODY_MASS","android.permission.health.READ_SLEEP","android.permission.health.READ_BODY_WATER_MASS","android.permission.health.READ_BASAL_METABOLIC_RATE"};
  WebView web; boolean ready,busy;
  HealthConnectManager hc;
  ValueCallback<Uri[]> callback;
@@ -73,6 +73,7 @@ public class Main extends Activity {
    @JavascriptInterface public void precise(){runOnUiThread(()->{try{
     startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));
    }catch(Exception e){Toast.makeText(Main.this,"Ajuste em Alarmes e lembretes",Toast.LENGTH_LONG).show();}});}
+   @JavascriptInterface public void tick(){runOnUiThread(()->web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));}
    @JavascriptInterface public void refresh(){runOnUiThread(()->sync());}
    @JavascriptInterface public void policy(){runOnUiThread(()->startActivity(new Intent(Main.this,Policy.class)));}
    @JavascriptInterface public void download(String json){runOnUiThread(()->{
@@ -144,6 +145,8 @@ public class Main extends Activity {
      if(ok[4]){var fat=latest(range,BodyFatRecord.class);if(fat!=null)row.put("fat",Math.round(fat.getPercentage().getValue()*10)/10.0);}
      if(ok[5]){var lean=latest(range,LeanBodyMassRecord.class);if(lean!=null)row.put("lean",Math.round(lean.getMass().getInGrams()/100)/10.0);}
      if(ok[6]){var sleep=total(range,SleepSessionRecord.SLEEP_DURATION_TOTAL);if(sleep!=null)row.put("sleep",Math.round(sleep/60000.0));}
+     if(ok[7])try{var water=latest(range,BodyWaterMassRecord.class);if(water!=null)row.put("bodyWater",Math.round(water.getBodyWaterMass().getInGrams()/100)/10.0);}catch(Exception ignored){}
+     if(ok[8])try{var rate=latest(range,BasalMetabolicRateRecord.class);if(rate!=null)row.put("bmr",Math.round(rate.getBasalMetabolicRate().getInWatts()*86400/4184));}catch(Exception ignored){}
      if(ok[1]){
       CompletableFuture<ReadRecordsResponse<ExerciseSessionRecord>> f=new CompletableFuture<>();
       hc.readRecords(new ReadRecordsRequestUsingFilters.Builder<>(ExerciseSessionRecord.class).setTimeRangeFilter(range).build(),getMainExecutor(),receiver(f));
