@@ -40,6 +40,7 @@ function receiveHealth(rows,n,mask=7){
  if(loaded&&D&&!dirty&&!busy)queueRecap()
  if(!loaded||busy){queued=[rows,n,mask];return}
  perm=n
+ healthRead={n,mask,rows,day:today(),time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
  status=n<0?'Não foi possível atualizar. Tente novamente.':n===0?'Autorize os dados que deseja importar.':`${n}/9 permissões · ${Object.keys(rows).length} de 7 dias · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
  if(n>0&&Object.keys(rows).length){
   const merged={...cache}
@@ -54,7 +55,7 @@ function receiveHealth(rows,n,mask=7){
   tx.onabort=()=>toast('Sincronização não salva. Histórico anterior mantido.')
   cache=merged
  }else if(n>0)status='Sem dados novos. Histórico anterior mantido.'
- if(D&&!dirty&&[0,1,3,4,12,13,14,17,21].includes(page)){let opened=[...document.querySelectorAll('details')].map(e=>e.open);draw(true);document.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i])}
+ if(D&&!dirty&&[0,1,3,4,12,13,14,17,21,23].includes(page)){let opened=[...document.querySelectorAll('details')].map(e=>e.open);draw(true);document.querySelectorAll('details').forEach((e,i)=>e.open=!!opened[i])}
 }
 const request=indexedDB.open('ritmo27',1)
 request.onupgradeneeded=()=>request.result.createObjectStore('local')
@@ -71,10 +72,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.13'){
+   if(release.result?.version!=='4.14'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.13',profile:!!D},'release')
+    store.put({version:'4.14',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -101,7 +102,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.13',profile:true},'release')
+ st.put({version:'4.14',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -181,7 +182,7 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage,retrospective,guide][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage,retrospective,guide,connections][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
@@ -288,7 +289,46 @@ function classify(d,t){
  let z={note:'',...D.r[d],t}
  save({...D,r:{...D.r,[d]:z}},()=>{draw(true);toast('Classificação salva • Edite no Diário')})
 }
-function syncCard(){return `<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div><p>${status}</p><button class=full onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>${perm<9?'<button class="primary full" onclick="Ritmo.authorize()">Escolher permissões</button>':''}</article>`}
+let healthRead=null
+const readGroups=[
+ ['Passos',['s']],['Exercícios',['sessions']],['Nutrição',['k','p','carb','lip','fiber']],
+ ['Peso',['w']],['Gordura corporal',['fat']],['Massa magra',['lean']],['Sono',['sleep']],
+ ['Água corporal',['bodyWater']],['Metabolismo basal',['bmr']]
+]
+function connections(){
+ const r=healthRead,ds=lastDays(7),ok=r&&r.n>=0
+ let received=0
+ const rows=readGroups.map(([label,keys],i)=>{
+  const allowed=ok&&!!(r.mask&(1<<i))
+  const days=allowed?ds.filter(d=>keys.some(k=>k==='sessions'?r.rows[d]?.sessions?.length:r.rows[d]?.[k]!=null)):[]
+  if(days.length)received++
+  const state=!r?'Aguardando':!ok?'Não verificado':!allowed?'Sem permissão':days.length?'Recebido':'Autorizado'
+  const note=days.length?days.length+' de 7 dias · último em '+nice(days.at(-1)):allowed?'Sem dados na consulta':''
+  return `<div class="row line"><div><b>${label}</b>${note?'<br><small>'+note+'</small>':''}</div><span style="font-size:13px;text-align:right;color:var(--${days.length?'b':allowed?'a':'muted'})">${state}</span></div>`
+ }).join('')
+ return head('Conexões')+`<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div>
+ <p>${!r?'Aguardando a leitura do Android…':!ok?'Falha na consulta. Tente atualizar novamente.':!r.n?'Escolha quais categorias o Beastly pode ler.':r.n+' de 9 permissões · '+received+' categorias com dados'}</p>
+ ${r?'<small>Consulta de '+br(r.day)+' às '+r.time+'</small>':''}
+ <button class="primary full" onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>
+ <button class=full onclick="Ritmo.authorize()">Escolher permissões</button>
+ <button class="plain full" onclick="Ritmo.healthSettings()">Gerenciar no Android ↗</button></article>
+ <h2>Como conectar</h2>
+ <p>O Beastly lê a Conexão Saúde do Android. Os dados abaixo podem vir de vários apps. Esta tela não confirma a origem.</p>
+ <details><summary>Samsung Health e Galaxy Watch</summary>
+ <p>1. Abra o Samsung Health no celular e confira se o treino do relógio apareceu.</p>
+ <p>2. Nas configurações do Samsung Health, procure Conexão Saúde. Autorize a gravação das categorias desejadas.</p>
+ <p>3. Aqui, toque em Escolher permissões, permita ler as mesmas categorias e atualize.</p></details>
+ <details><summary>MyFitnessPal</summary>
+ <p>1. Em Mais ou no ícone do perfil, abra Apps e dispositivos, escolha Health Connect (Conexão Saúde) e conecte.</p>
+ <p>2. Permita que o MyFitnessPal grave Nutrição e que o Beastly leia Nutrição.</p>
+ <p>3. Registre uma refeição e atualize aqui. A integração envia resumos a partir do dia da conexão.</p></details>
+ <details><summary>Balança e composição corporal</summary>
+ <p>Procure o app da balança na Conexão Saúde. Se houver suporte, permita gravar Peso. No Beastly, autorize a leitura e atualize.</p>
+ <p>Se o peso não chegar, use + → Peso. Para o músculo esquelético, use Perfil → Composição corporal. Massa magra é uma medida diferente.</p></details>
+ <article><h3>Última consulta</h3><p>Somente dados lidos nos últimos 7 dias. Registros manuais, cálculos e leituras anteriores ficam fora desta lista.</p>${rows}</article>
+ <p>Se uma categoria autorizada estiver vazia, confira se há registros recentes no app de origem e se ele pode gravá-los. Seus registros anteriores continuam no Diário.</p>`
+}
+function syncCard(){return `<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div><p>${status}</p><button class="plain full" onclick="openPage(23)">Ver central de conexões →</button><button class=full onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>${perm<9?'<button class="primary full" onclick="Ritmo.authorize()">Escolher permissões</button>':''}</article>`}
 function xpCard(){
  const xp=sum('l',all())*50+all().filter(d=>base[d].seconds>0).length*25
  return `<article onclick="openPage(6)" role=button tabindex=0><div class=row><div class=lead>${ico('cup','d')}<b>Nível ${1+Math.floor(xp/250)}</b></div><strong class=lead>${xp} XP ${icon('next')}</strong></div><div class=bar style="margin:15px 0 8px"><i style="width:${xp%250/2.5}%"></i></div><small>${250-xp%250} XP para o próximo nível</small></article>`
@@ -488,7 +528,7 @@ function setup(){
 }
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Primeiros passos','lesson=0;openPage(22)')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.13</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Central de conexões','openPage(23)')+button('Primeiros passos','lesson=0;openPage(22)')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.14</p>`
 }
 function settings(){
  let p=pref()
