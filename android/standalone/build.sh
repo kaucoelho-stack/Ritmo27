@@ -6,9 +6,9 @@ jar="$sdk/platforms/android-35/android.jar"
 bt="$sdk/build-tools/35.0.0"
 out=$(mktemp -d)
 mkdir -p "$out/classes" "$out/assets" "$out/res/drawable"
-sed 's/<manifest /<manifest package="br.ritmo.app.mobile" android:versionCode="12" android:versionName="4.4" /;s/<application /<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"\/><application android:enableOnBackInvokedCallback="true" android:icon="@drawable\/mark" /;s/\.Privacy/.Main$Policy/;s/android:name="\.Main/android:name="br.ritmo.app.Main/g;s/Ritmo 27 Beta/Ritmo/' android/standalone/AndroidManifest.xml >"$out/AndroidManifest.xml"
+sed 's/<manifest /<manifest package="br.ritmo.app.mobile" android:versionCode="13" android:versionName="4.5" /;s/<application /<uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"\/><application android:enableOnBackInvokedCallback="true" android:icon="@drawable\/mark" /;s/\.Privacy/.Main$Policy/;s/android:name="\.Main/android:name="br.ritmo.app.Main/g;s/Ritmo 27 Beta/Ritmo/' android/standalone/AndroidManifest.xml >"$out/AndroidManifest.xml"
 if [ "${1:-}" = "--parallel" ]; then
-  sed -i 's/package="br.ritmo.app.mobile"/package="br.ritmo.app.daily"/;s/android:label="Ritmo"/android:label="Ritmo 4.4"/' "$out/AndroidManifest.xml"
+  sed -i 's/package="br.ritmo.app.mobile"/package="br.ritmo.app.daily"/;s/android:label="Ritmo"/android:label="Ritmo"/' "$out/AndroidManifest.xml"
 fi
 base64 -d android/standalone/guardian.b64 >"$out/res/drawable/mark.png"
 mkdir -p "$out/res/xml" "$out/res/layout"
@@ -26,7 +26,7 @@ javac --release 17 -cp "$jar" -d "$out/classes" android/standalone/Main.java and
 (cd "$out"; jar uf base.apk classes.dex)
 "$bt/zipalign" -f 4 "$out/base.apk" "$out/aligned.apk"
 if [ "${1:-}" = "--check" ]; then
-  "$bt/aapt" dump badging "$out/aligned.apk" | grep -F "package: name='br.ritmo.app.mobile' versionCode='12'"
+  "$bt/aapt" dump badging "$out/aligned.apk" | grep -F "package: name='br.ritmo.app.mobile' versionCode='13'"
   exit 0
 fi
 key="${RITMO_KEY:?Existing signing key required}"
@@ -39,4 +39,4 @@ if [ "${1:-}" = "--parallel" ]; then
 fi
 "$bt/apksigner" sign --ks "$key" --ks-pass "$pass" --out "$out/signed.apk" "$out/aligned.apk"
 "$bt/apksigner" verify --print-certs "$out/signed.apk" | grep -F "certificate SHA-256 digest: $cert"
-cp "$out/signed.apk" Ritmo27-4.4.apk
+cp "$out/signed.apk" Ritmo27-4.5.apk
