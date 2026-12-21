@@ -21,7 +21,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,
 .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
 .faces button{font-size:28px;padding:10px 0}
 .faces [aria-pressed=true]{outline:2px solid var(--a)}
-#recap{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:26px;width:min(92vw,390px);padding:22px;margin:auto;max-height:88dvh;overflow:auto}#recap::backdrop{background:#050413ad}#recap h2{margin:0 0 6px}#recap .line{padding:12px 0}</style>
+#recap{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:26px;width:min(92vw,390px);padding:22px;margin:auto;max-height:88dvh;overflow:auto}#recap::backdrop{background:#050413ad}#recap h2{margin:0 0 6px}#recap .line{padding:12px 0}.weekly{touch-action:pan-y pinch-zoom;user-select:none}.weekPane{overflow:hidden}.weekSlide p{margin:12px 0;line-height:1.42}.weekDots{display:flex;justify-content:center;margin:5px 0}.weekDots button{background:none;width:36px;height:42px;padding:0;display:grid;place-items:center}.weekDots button:after{content:"";width:9px;height:9px;border-radius:12px;background:var(--muted);opacity:.45}.weekDots [aria-pressed=true]:after{background:var(--a);opacity:1;width:19px}</style>
 <main id="view">Abrindo o Beastly…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
 <script>
 'use strict'
@@ -71,10 +71,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.11'){
+   if(release.result?.version!=='4.12'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.11',profile:!!D},'release')
+    store.put({version:'4.12',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -101,7 +101,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.11',profile:true},'release')
+ st.put({version:'4.12',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -434,7 +434,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.11</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.12</p>`
 }
 function settings(){
  let p=pref()
@@ -812,21 +812,78 @@ function weeklySummary(ds){
  const weights=entries('w',ds),prev=lastDays(7,offset(ds[0],-1))
  const diff=weights.length>=2&&entries('w',prev).length>=2?avg('w',ds)-avg('w',prev):null
  const row=(name,value,ok)=>`<div class="row line"><span>${name}</span><b>${value}${ok?' <strong>✓</strong>':''}</b></div>`
- let action=steps<7?'Confira a sincronização para completar os dias sem passos.':
- !force&&!cardio?'Confira se os treinos foram sincronizados antes de ajustar a rotina.':
- force<p.lift?'Reserve na agenda os '+p.lift+' dias de força desta semana.':
- cardio<p.bike?'Separe um horário para um bloco de aeróbico depois de um treino.':
- walk<p.steps?'Experimente uma caminhada curta depois do almoço em dois dias.':
- 'Metas de atividade cumpridas! Repita a rotina e preserve seus descansos.'
- return `<small>${nice(ds[0])} a ${nice(ds[6])}</small>
+ const good=[]
+ if(force>=p.lift)good.push('Você cumpriu a meta de força.')
+ if(cardio>=p.bike)good.push('Aeróbico em dia com '+cardio+' min.')
+ if(steps===7&&walk>=p.steps)good.push('A média de passos atingiu a meta.')
+ if(!good.length){
+  if(force)good.push('Você fez musculação em '+force+(force===1?' dia.':' dias.'))
+  if(cardio)good.push('Você somou '+cardio+' min de aeróbico.')
+  if(!good.length)good.push(steps?'Há passos registrados em '+steps+(steps===1?' dia.':' dias.'):weights.length?'Você acompanhou seu peso.':'Ainda faltam registros para destacar uma vitória.')
+ }
+ let improve,action
+ if(!force&&!cardio){
+  improve='Nenhum treino identificado nesta semana.'
+  action='Confira a Conexão Saúde e registre os treinos que ficaram de fora.'
+ }else if(force<p.lift){
+  improve='Força em '+force+' de '+p.lift+' dias planejados.'
+  action='Escolha agora um horário livre para o próximo treino de força.'
+ }else if(cardio<p.bike){
+  improve='Faltaram '+(p.bike-cardio)+' min para a meta de aeróbico.'
+  action='Reserve um bloco de aeróbico depois de um treino desta semana.'
+ }else if(steps&&walk<p.steps){
+  improve='Média de '+fmt(walk)+' passos, abaixo dos '+fmt(p.steps)+' planejados'+(steps<7?' nos '+steps+' dias com dados.':'.')
+  action='Tente caminhar 10 minutos após o almoço em dois dias.'+(steps<7?' Confira também a sincronização.':'')
+ }else if(steps<7){
+  improve='Há passos em '+steps+' de 7 dias. A média está incompleta.'
+  action='Confira se o relógio sincronizou com o Samsung Health.'
+ }else{
+  improve='Todas as metas de atividade foram cumpridas. O desafio é manter a rotina.'
+  action='Repita os horários que funcionaram e preserve seus dias de descanso.'
+ }
+ return `<div class=weekly data-pos="0" role=group aria-label="Retrospectiva semanal">
+ <small>${nice(ds[0])} a ${nice(ds[6])}</small>
+ <div class=weekPane aria-live=polite><div class=weekSlide>
  ${row('Força',force+' / '+p.lift+' dias',force>=p.lift)}
  ${row('Aeróbico',cardio+' / '+p.bike+' min',cardio>=p.bike)}
  ${row('Passos/dia',steps?fmt(walk)+' / '+fmt(p.steps):'Sem dados',steps===7&&walk>=p.steps)}
  ${steps<7?'<small>'+steps+' de 7 dias com passos</small>':''}
  ${weights.length?row('Peso médio',fmt(avg('w',ds))+' kg',false):''}
  ${diff==null?'':'<small>Variação semanal · '+(diff>0?'+':'')+fmt(diff)+' kg</small>'}
- <p><strong>Para esta semana</strong><br>${action}</p>`
+ </div><div class=weekSlide hidden>
+ <p><b style="color:var(--b)">Positivo</b><br>${good.join(' ')}</p>
+ <p><b style="color:var(--c)">A melhorar</b><br>${improve}</p>
+ <p><strong>Plano de ação</strong><br>${action}</p></div></div>
+ <div class=weekDots>${['Resultados','Plano de ação'].map((label,i)=>`<button aria-label="${label}" aria-pressed="${!i}" onclick="slideWeek(this.closest('.weekly'),${i})"></button>`).join('')}</div>
+ <button class="primary full weekNext" onclick="advanceWeek(this)">Ver plano de ação →</button></div>`
 }
+function slideWeek(el,i,dir){
+ el.dataset.pos=i
+ el.querySelectorAll('.weekSlide').forEach((s,j)=>{
+  s.hidden=i!==j
+  if(!s.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)s.animate([{transform:'translateX('+((dir||i||-1)*-22)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:185})
+ })
+ el.querySelectorAll('.weekDots button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ el.querySelector('.weekNext').textContent=i?(el.closest('dialog')?'Entendi':'Voltar aos resultados'):'Ver plano de ação →'
+}
+function advanceWeek(btn){
+ const el=btn.closest('.weekly'),i=Number(el.dataset.pos),box=el.closest('dialog')
+ if(i&&box)box.close()
+ else slideWeek(el,1-i)
+}
+let weekGesture
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.weekly')
+ weekGesture=el&&e.isPrimary&&!e.target.closest('button')?{el,x:e.clientX,y:e.clientY,id:e.pointerId}:null
+ if(weekGesture)el.setPointerCapture(e.pointerId)
+})
+document.addEventListener('pointercancel',()=>weekGesture=null)
+document.addEventListener('pointerup',e=>{
+ const g=weekGesture;weekGesture=null
+ if(!g||g.id!==e.pointerId)return
+ const dx=e.clientX-g.x
+ if(Math.abs(dx)>Math.max(36,Math.abs(e.clientY-g.y)*1.4))slideWeek(g.el,1-Number(g.el.dataset.pos),Math.sign(dx))
+})
 function retrospective(){
  return head('Retrospectiva')+'<article>'+weeklySummary(closedWeek())+'</article>'
 }
@@ -841,7 +898,7 @@ function queueRecap(){
   const box=document.createElement('dialog')
   box.id='recap'
   box.setAttribute('aria-labelledby','recapTitle')
-  box.innerHTML='<h2 id=recapTitle>Sua semana</h2>'+weeklySummary(ds)+'<button class="primary full" onclick="this.parentNode.close()">Entendi</button>'
+  box.innerHTML='<div class=row><h2 id=recapTitle>Sua semana</h2><button class=circle aria-label="Fechar" onclick="this.closest(&quot;dialog&quot;).close()">×</button></div>'+weeklySummary(ds)
   box.onclose=()=>box.remove()
   document.body.append(box)
   box.showModal()
