@@ -21,7 +21,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,
 .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
 .faces button{font-size:28px;padding:10px 0}
 .faces [aria-pressed=true]{outline:2px solid var(--a)}
-#recap{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:26px;width:min(92vw,390px);padding:22px;margin:auto;max-height:88dvh;overflow:auto}#recap::backdrop{background:#050413ad}#recap h2{margin:0 0 6px}#recap .line{padding:12px 0}.weekly{touch-action:pan-y pinch-zoom;user-select:none}.weekPane{overflow:hidden}.weekSlide p{margin:12px 0;line-height:1.42}.weekDots{display:flex;justify-content:center;margin:5px 0}.weekDots button{background:none;width:36px;height:42px;padding:0;display:grid;place-items:center}.weekDots button:after{content:"";width:9px;height:9px;border-radius:12px;background:var(--muted);opacity:.45}.weekDots [aria-pressed=true]:after{background:var(--a);opacity:1;width:19px}</style>
+#recap{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:26px;width:min(92vw,390px);padding:22px;margin:auto;max-height:88dvh;overflow:auto}#recap::backdrop{background:#050413ad}#recap h2{margin:0 0 6px}#recap .line{padding:12px 0}.weekly{touch-action:pan-y pinch-zoom;user-select:none}.weekPane{overflow:hidden}.weekSlide p{margin:12px 0;line-height:1.42}.weekDots{display:flex;justify-content:center;margin:5px 0}.weekDots button{background:none;width:36px;height:42px;padding:0;display:grid;place-items:center}.weekDots button:after{content:"";width:9px;height:9px;border-radius:12px;background:var(--muted);opacity:.45}.weekDots [aria-pressed=true]:after{background:var(--a);opacity:1;width:19px}.trail{display:flex;gap:5px;margin:15px 0}.trail i{height:5px;background:var(--a);border-radius:9px;flex:1}#lesson svg{height:min(22vh,173px)}#lesson .row button{min-height:44px}@media(prefers-reduced-motion:reduce){.bob{animation:none!important}}</style>
 <main id="view">Abrindo o Beastly…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
 <script>
 'use strict'
@@ -71,10 +71,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.12'){
+   if(release.result?.version!=='4.13'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.12',profile:!!D},'release')
+    store.put({version:'4.13',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -101,7 +101,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.12',profile:true},'release')
+ st.put({version:'4.13',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -164,6 +164,8 @@ function leave(){return !pending&&!busy&&(!dirty||confirm('Descartar as alteraç
 function go(i,d){if(!leave())return;dirty=false;stack=[];page=i;if(d)day=d;draw()}
 function openPage(i,d){if(!leave())return;stack.push({page,day,section,mediaIndex,y:scrollY});section='';mediaIndex=-1;dirty=false;page=i;if(d)day=d;draw()}
 function back(){
+ if(!D&&$('startProfile')&&!$('startProfile').hidden){resumeGuide();return true}
+ if($('lesson')&&lesson>0){turnGuide(-1);return true}
  if($('recap')){$('recap').close();return true}
  if(!leave())return true
  if(!dirty){let item=[...document.querySelectorAll('details[open]')].pop();if(item){item.open=false;return true}}
@@ -179,7 +181,7 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage,retrospective][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage,retrospective,guide][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
@@ -429,12 +431,64 @@ function album(){
 
 const num=(id,label,value,min,max,step=.01,required=false,ph='')=>`<label>${label}<input type=number id="${id}" inputmode="${step===1?'numeric':'decimal'}" min="${min}" max="${max}" step="${step}" ${required?'required':''} value="${value??''}" placeholder="${ph}"></label>`
 const slider=(id,l,v,min,max,step,unit)=>`<label><div class=row>${l}<strong id="out${id}">${fmt(v)} ${unit}</strong></div><input aria-label="${l}" type=range min="${min}" max="${max}" step="${step}" id="${id}" value="${v}" oninput="$('out${id}').textContent=fmt(+this.value)+' ${unit}'"></label>`
-function goals(){return `<div oninput="previewGoals()"><label>Como quer ser chamado?<input id=name maxlength=22 autocomplete=off placeholder="Seu nome" value="${esc(pref().name)}"></label>${num('b','Peso inicial · kg',D?.b,20,500,.01,true)}<div class=grid>${num('g','Meta anual de '+year()+' · kg',D?.g,20,500,.01,true)}${num('x','Meta extra · kg',D?.x,20,500,.01,true)}</div><p id=goalPreview aria-live=polite>${D?'Perder '+fmt(D.b-D.g)+' kg no ano · Média de '+fmt((D.b-D.g)/12)+' kg por mês':''}</p></div>`}
+function goals(){return `<div oninput="previewGoals()"><label>Como quer ser chamado?<input id=name maxlength=22 autocomplete=off placeholder="Seu nome" value="${esc(pref().name)}"></label>${num('b','Peso inicial · kg',D?.b,20,500,.01,true)}<div class=grid>${num('g','Meta anual de '+year()+' · kg',D?.g,20,500,.01,true)}${num('x','Meta extra · kg',D?.x,20,500,.01,!!D)}</div><p id=goalPreview aria-live=polite>${D?'Perder '+fmt(D.b-D.g)+' kg no ano · Média de '+fmt((D.b-D.g)/12)+' kg por mês':''}</p></div>`}
 const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><input hidden id=file type=file accept=".json,application/json" onchange="restoreFile(this)">`
-function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
+const lessons=[
+ ['Boas-vindas ao Beastly','Sou seu Guardião. Quando você treina, eu evoluo com você. Vamos começar com um objetivo e um registro de cada vez.','Você pode rever este guia em Perfil → Primeiros passos.'],
+ ['Uma meta do seu jeito','Na configuração inicial, escolha o peso de partida e a meta anual. Em Evolução, compare suas pesagens com a linha da meta.','Para mudar o foco para manutenção, massa magra ou condicionamento, abra Perfil → Painel e objetivos.'],
+ ['Conecte seu relógio','No Samsung Health, abra as configurações da Conexão Saúde e autorize a gravação dos dados desejados. Depois, no Perfil do Beastly, toque em Escolher permissões e permita a leitura.','Volte ao Perfil e toque em Atualizar últimos 7 dias. Se preferir, use só os registros manuais.'],
+ ['Registre só o que quiser','Toque em +, escolha Peso e salve sua pesagem. As outras categorias são independentes. No Diário, toque na data para conferir ou corrigir um treino.','Se o relógio registrar musculação como Outro treino, abra o dia e toque em Editar musculação.'],
+ ['Sua semana, seu ritmo','Cada dia de força rende 50 XP e cada dia de aeróbico rende 25 XP. Toque nas moedas para visitar a loja e equipar seu Guardião.','A retrô aparece ao abrir o app na nova semana. Os avisos são opcionais em Perfil → Lembretes. Faça backups pelo Perfil antes de trocar de aparelho.']
+]
+let lesson=0,guideX
+function guide(){
+ const [title,body,tip]=lessons[lesson]
+ return `<div id=lesson><div class=row><b class=cap>Beastly</b><button class=plain onclick="endGuide()">${D?'Fechar':'Pular tutorial'}</button></div>
+ <div class=trail>${lessons.map((_,i)=>'<i style="opacity:'+(i<=lesson?1:.2)+'"></i>').join('')}</div>
+ <article class=den style="background:radial-gradient(ellipse at 50% 95%,#6553c4,#242043 74%);padding:10px">${bunny(D?pet().gear:{})}</article>
+ <small>PASSO ${lesson+1} DE ${lessons.length}</small>
+ <div aria-live=polite><h1 style="font-size:29px;margin:9px 0">${title}</h1><p style="color:inherit;font-size:17px">${body}</p><article style="border-left:3px solid var(--a);padding:14px">${tip}</article></div>
+ <div class=row>${lesson?'<button onclick="turnGuide(-1)">Voltar</button>':''}<button class=primary style="flex:1" onclick="turnGuide(1)">${lesson===lessons.length-1?(D?'Concluir':'Configurar perfil'):'Continuar →'}</button></div></div>`
+}
+function turnGuide(delta){
+ if(lesson+delta<0)return
+ if(lesson+delta>=lessons.length)return endGuide()
+ lesson+=delta
+ $('lesson').outerHTML=guide()
+ scrollTo(0,0)
+}
+function endGuide(){
+ if(D){lesson=0;back();return}
+ $('tour').hidden=true
+ $('startProfile').hidden=false
+ scrollTo(0,0)
+}
+function resumeGuide(){
+ $('tour').hidden=false
+ $('startProfile').hidden=true
+ scrollTo(0,0)
+}
+app.addEventListener('touchstart',e=>{guideX=e.target.closest('#lesson')&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true})
+app.addEventListener('touchend',e=>{
+ if(!guideX||!$('lesson'))return
+ const dx=e.changedTouches[0].clientX-guideX[0],dy=e.changedTouches[0].clientY-guideX[1]
+ guideX=null
+ if(Math.abs(dx)>Math.max(55,Math.abs(dy)*1.6))turnGuide(dx<0?1:-1)
+},{passive:true})
+function setup(){
+ lesson=0
+ return `<div id=tour>${guide()}</div><div id=startProfile hidden>
+ <button class=plain onclick="resumeGuide()">‹ Voltar ao guia</button>
+ <form id=form><h2>Seu ponto de partida</h2>${goals()}
+ <p>Se preferir uma única meta, deixe a extra em branco.</p>
+ ${num('startHeight','Altura em cm (opcional)',null,80,250,.1)}
+ <button class="primary full">Começar</button></form>
+ <p>Seus dados ficam neste aparelho. Salve backups no Perfil.</p></div>
+ <div style="margin:20px 0;text-align:center"><small>Já tem um perfil?</small>${restore}</div>`
+}
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.12</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Primeiros passos','lesson=0;openPage(22)')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.13</p>`
 }
 function settings(){
  let p=pref()
@@ -568,13 +622,13 @@ async function submitForm(){
  if(w&&['fatKg','lean','muscle','bodyWater'].some(k=>+$(k).value>w))return toast('Confira as massas e o peso informados.')
  }
  if(page!==2){
-  let b=+$('b').value,g=+$('g').value,x=+$('x').value
+  let b=+$('b').value,g=+$('g').value,x=+$('x').value||g
   if(!(b>g&&g>=x))return toast('A meta deve ficar abaixo do início e a extra até a meta.')
   let prefs={...pref(),name:$('name').value.trim()}
   if(D){if(b!==D.b)delete prefs.weightStart;for(let k of ['steps','lift','bike'])prefs[k]=+$(k).value
    for(let k of ['tone','theme'])prefs[k]=$(k).value.trim()||defaults[k]
    for(let k of ['showXP','showFood'])prefs[k]=$(k).checked}
-  save({...D,b,g,x,prefs,r:D?.r||{}},finish);return
+  save({...D,b,g,x,prefs,r:D?.r||{},height:D?D.height:(+$('startHeight').value||null)},finish);return
  }
  return savePart()
 }
@@ -891,7 +945,7 @@ let recapTimer
 function queueRecap(){
  clearTimeout(recapTimer)
  recapTimer=setTimeout(()=>{
-  if(!D||!loaded||dirty||busy||pending||document.hidden||$('recap')||page===2||page===9)return
+  if(!D||!loaded||dirty||busy||pending||page===22||document.hidden||$('recap')||page===2||page===9)return
   const ds=closedWeek(),end=ds[6]
   if(localStorage.getItem('lastRecap')===end)return
   if(!ds.some(d=>base[d]&&(base[d].training||base[d].s!=null||base[d].w!=null||base[d].seconds||base[d].k!=null)))return
