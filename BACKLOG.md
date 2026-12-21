@@ -1,11 +1,24 @@
 # Beastly
 
+[Abrir Kanban](https://kaucoelho-stack.github.io/Ritmo27/kanban/)
+
+Ordem proposta de entrega — P0 Primeiros passos, P1 Guardiões, P2 Conta e grupos, P3 Batalhas e P4 Retrospectiva anual.
+
 Cada item é uma entrega testável. Os critérios sociais são propostas para validar antes da implementação.
 
 ## Entregue em 4.7
 
 - [x] Exibir moedas junto ao avatar em Hoje e Perfil. Abrir a Arena ao tocar no saldo.
 - [x] Escolher foto local, ícone ou inicial sem trocar o Guardião.
+
+## Primeiros passos
+
+- [ ] T01 Boas-vindas — Avançar, voltar ou pular as etapas opcionais. Reabrir o app sem repetir a configuração.
+- [ ] T02 Central de conexões — Mostrar permissões e dados recebidos. Guiar a conexão com Samsung Health e MyFitnessPal sem indicar uma origem não verificada.
+- [ ] T03 Dicas na primeira visita — Explicar registro, gráficos, moedas e Arena uma vez. Permitir dispensar as dicas.
+- [ ] T04 Central de ajuda — Abrir pelo Perfil, consultar backup e privacidade e refazer o tutorial sem apagar dados.
+- [ ] T05 Diagnóstico de sincronização — Distinguir falta de permissão, ausência de dados e falha de leitura. Oferecer nova tentativa.
+- [ ] T06 Missão de boas-vindas — Após configuração e primeiro registro, creditar 50 moedas uma única vez, inclusive ao repetir o tutorial.
 
 ## Guardiões em pixel art
 
