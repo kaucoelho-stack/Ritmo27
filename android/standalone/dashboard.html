@@ -70,10 +70,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.9'){
+   if(release.result?.version!=='4.10'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.9',profile:!!D},'release')
+    store.put({version:'4.10',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -100,7 +100,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.9',profile:true},'release')
+ st.put({version:'4.10',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -177,7 +177,7 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage,retrospective][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
@@ -273,7 +273,7 @@ function home(){
  <div class="row section"><h2>Hoje</h2><button class=plain onclick="openPage(2,today())">Registrar +</button></div><div class=grid>${[['s','steps','b'],['cardio','bolt','d']].map(([k,ic,c])=>`<article class=stat onclick="chartFor('${k}')" role=button tabindex=0><div class=lead>${ico(ic,c)}${fields[k][0]}</div><div class=num>${fmt(k==='cardio'?(v.cardio??0):v[k])}<small>${k==='s'?'':fields[k][1]}</small></div>${spark(k,c)}</article>`).join('')}</div><p>Barras dos últimos 7 dias. Toque para explorar.</p>
 `)}
  
- <details><summary>Check-in semanal</summary><textarea readonly id=report>${br(ds[0])} a ${br(today())}
+ ${button("Retrospectiva semanal","openPage(21)")}<details><summary>Check-in semanal</summary><textarea readonly id=report>${br(ds[0])} a ${br(today())}
 Peso médio (kg) ${fmt(avg('w',ds))}
 Passos/dia ${fmt(avg('s',ds))} (${entries('s',ds).length} dias)
 Musculação ${sum('l',ds)} dias · Aeróbico ${minutes(ds)} min
@@ -432,7 +432,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.9</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Retrospectiva semanal','openPage(21)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.10</p>`
 }
 function settings(){
  let p=pref()
@@ -638,7 +638,7 @@ const alerts={
  weight:['Pesagem','08:00','135','Hora de registrar seu peso.'],
  gap:['Três dias sem pesagem','09:00','0123456','Confira se há pesagens para registrar.'],
  train:['Treinos de sexta','18:00','5','Confira o progresso dos treinos.'],
- review:['Resumo de domingo','19:00','0','Seu resumo semanal está disponível.'],
+ review:['Retrospectiva de sábado','19:00','6','Veja suas conquistas da semana e escolha seu próximo passo.'],
  month:['Fechamento do mês','20:00','','Confira o resultado do mês.'],
  water:['Pausa para água','15:00','0123456','Pausa para hidratação.']
 }
@@ -661,7 +661,7 @@ function schedule(){
  }
  for(let [id,[l,time,days,label]] of Object.entries(alerts)){
   let a=D.alerts?.[id];if(!a?.on)continue
-  rules.push({id,times:a.time,days:a.days??days,label,freq:id==='month'?'month':'weekly',from:w&&['weight','gap'].includes(id)?offset(w,id==='gap'?3:1):d})
+  rules.push({id,times:a.time,days:id==='review'?days:(a.days??days),label,freq:id==='month'?'month':'weekly',from:w&&['weight','gap'].includes(id)?offset(w,id==='gap'?3:1):d})
  }
  const done=Object.fromEntries(Object.keys(historyLog()).filter(k=>k.split('|')[1]>=offset(d,-2)).map(k=>[k,true]))
  configError=!Ritmo.configure(JSON.stringify({rules,done,widget:sum('l',lastDays(7))+' dias de força · '+minutes(lastDays(7))+' min de aeróbico',stamp:br(d)}))
@@ -685,7 +685,7 @@ function onReturn(r=''){
   if(target==='med')openPage(8)
   if(['weight','gap'].includes(target))quick('w',today())
   if(target==='water')quick('water',today())
-  if(target==='month')openPage(12);if(target==='review'||target==='train')openPage(13)
+  if(target==='month')openPage(12);if(target==='review')openPage(21);if(target==='train')openPage(13)
  }else if([8,10].includes(page))draw(true)
 }
 window.onReturn=onReturn
@@ -801,6 +801,35 @@ function monthly(end=today()){
  <p>Peso médio · ${fmt(v)} kg · ${entries('w',now).length} de ${now.length} dias finais do período</p><small>${enough&&entries('w',ref).length>=2?'Variação frente à última semana do mês anterior · '+fmt(v-b)+' kg':'Comparação mensal pendente de duas pesagens em cada período.'}</small></article>`
 }
 function buttonSmall(l,fn){return `<button class=plain onclick="${fn}">${l}</button>`}
+function retrospective(){
+ const ds=lastDays(7),p=pref(),wins=[],ideas=[],missing=[]
+ const days=sum('l',ds),mins=minutes(ds),steps=entries('s',ds),walk=avg('s',ds),weights=entries('w',ds)
+ const prev=lastDays(7,offset(ds[0],-1))
+ if(days>=p.lift)wins.push('Meta de força cumprida em '+days+' dias.')
+ else{
+  if(days)wins.push('Você registrou musculação em '+days+' dia(s).')
+  if(days||mins)ideas.push('Força · '+days+' de '+p.lift+' dias registrados. Reserve na agenda os dias de treino da próxima semana e deixe espaço para descanso.')
+ }
+ if(mins>=p.bike)wins.push('Meta de aeróbico batida com '+mins+' min.')
+ else if(days||mins){
+  if(mins)wins.push('Você acumulou '+mins+' min de aeróbico.')
+  ideas.push('Aeróbico · '+mins+' de '+p.bike+' min. Experimente dividir a meta semanal em blocos, por exemplo '+Math.floor(p.bike/2)+' e '+Math.ceil(p.bike/2)+' min em dias diferentes.')
+ }
+ if(!mins&&!days)missing.push('Sem treinos identificados. Confira a sincronização ou registre as sessões que faltam.')
+ if(steps.length<7)missing.push('Passos em '+steps.length+' de 7 dias. Confira a Conexão Saúde antes de comparar a semana.')
+ if(steps.length&&walk>=p.steps)wins.push('Sua média de '+fmt(walk)+' passos atingiu o alvo nos dias registrados.')
+ else if(steps.length===7)ideas.push('Passos · média de '+fmt(walk)+' de '+fmt(p.steps)+'. Escolha dois dias para uma caminhada curta após o almoço.')
+ if(weights.length){
+  wins.push('Você acompanhou seu peso em '+weights.length+' dia(s).')
+ }else missing.push('Sem pesagem nesta semana. Se quiser acompanhar a tendência, escolha uma manhã para se pesar.')
+ const diff=weights.length>=2&&entries('w',prev).length>=2?avg('w',ds)-avg('w',prev):null
+ const lines=a=>a.map(x=>`<p>${x}</p>`).join('')
+ return head('Retrospectiva')+`<p>${br(ds[0])} a ${br(today())} · últimos 7 dias</p>
+ <article><h3>O que deu certo</h3>${lines(wins)||'<p>Ainda faltam registros para avaliar esta semana.</p>'}
+ ${diff==null?'':'<small>Peso médio em relação aos 7 dias anteriores · '+(diff>0?'+':'')+fmt(diff)+' kg</small>'}</article>
+ ${missing.length?'<article><h3>Registros a conferir</h3>'+lines(missing)+'</article>':''}
+ <article><h3>Próxima semana</h3>${ideas.length?'<small>Escolha um ajuste que caiba na rotina.</small>'+lines(ideas):'<p>'+(missing.length?'Comece conferindo os registros pendentes.':'Repita o que funcionou e mantenha os dias de descanso.')+'</p>'}</article>`+radar(ds)+button('Configurar lembretes','openPage(10)')
+}
 function radar(ds){
  let p=pref()
  return `<article><h3>Radar · últimos 7 dias</h3>${[['Peso médio',fmt(avg('w',ds))+' kg'],['Pesagens',entries('w',ds).length+' dias'],['Força',sum('l',ds)+' / '+p.lift+' dias'],['Aeróbico',minutes(ds)+' / '+p.bike+' min'],['Passos por dia',fmt(avg('s',ds))+' / '+fmt(p.steps)]].map(([k,v])=>`<div class="line row">${k}<b>${v}</b></div>`).join('')}<p>${trend()}</p><small>${entries('s',ds).length}/7 dias com passos · ${ds.filter(d=>D.r[d]?.complete).length}/7 dias de alimentação confirmados. Dias sem dados ficam fora das médias.</small></article>`
