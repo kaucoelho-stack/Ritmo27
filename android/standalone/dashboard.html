@@ -13,7 +13,15 @@ input,textarea,select{width:100%;font-size:16px;color:var(--ink);margin-top:6px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,100%);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(22px);border-top:1px solid var(--line);padding:10px 7px calc(12px + env(safe-area-inset-bottom));z-index:3;gap:1px}nav button{flex:1;display:grid;justify-items:center;gap:4px;background:none;color:var(--muted);padding:5px 0;font-size:11px}nav button svg{width:23px;height:23px}nav .current{color:var(--a)}nav .plus{background:var(--a);color:var(--bg);border-radius:19px;flex:0 0 52px;height:50px;align-content:center}nav[hidden], [hidden]{display:none!important}
 #toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:22px;z-index:6;width:max-content;max-width:90%}
 .chart{display:block;width:100%;touch-action:pan-y}.chart text{font-size:10px;fill:var(--muted)}.fade{animation:in .24s ease-out}@keyframes in{from{opacity:.3;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:365px){main{padding:17px 12px 115px}.grid{gap:8px}.stat{padding:12px}.legend b{font-size:16px}.ico{width:30px;height:30px}.stat .num{font-size:23px}article{padding:15px}}
-.days{display:grid;grid-template-columns:repeat(7,1fr)}.wrap{flex-wrap:wrap}article{overflow-wrap:anywhere}input[type=time]{min-width:0}.days input{max-width:24px} [hidden]{display:none!important}.daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.daystrip button{padding:8px 1px;min-width:0;border-radius:14px;font-size:13px;background:var(--soft)}.daystrip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);color:var(--a)}.daystrip svg{display:block;margin:6px auto}.daystrip small{font-size:10px}.den{background:radial-gradient(ellipse at 50% 39%,#5755ae,#262452 50%,#171630);color:white}.den p,.den small{color:#dfdcff}.mus{padding:9px;font-size:13px}.mus.selected{background:var(--a);color:var(--bg)}@keyframes floatPet{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:no-preference){.bob{animation:floatPet 3s ease-in-out infinite}}.planChart{display:block;width:100%}.planChart text{font-size:10px;fill:var(--muted)}.metricGroups{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.metricGroups button{font-size:14px;padding:10px}</style>
+.days{display:grid;grid-template-columns:repeat(7,1fr)}.wrap{flex-wrap:wrap}article{overflow-wrap:anywhere}input[type=time]{min-width:0}.days input{max-width:24px} [hidden]{display:none!important}.daystrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.daystrip button{padding:8px 1px;min-width:0;border-radius:14px;font-size:13px;background:var(--soft)}.daystrip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);color:var(--a)}.daystrip svg{display:block;margin:6px auto}.daystrip small{font-size:10px}.den{background:radial-gradient(ellipse at 50% 39%,#5755ae,#262452 50%,#171630);color:white}.den p,.den small{color:#dfdcff}.mus{padding:9px;font-size:13px}.mus.selected{background:var(--a);color:var(--bg)}@keyframes floatPet{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:no-preference){.bob{animation:floatPet 3s ease-in-out infinite}}.planChart{display:block;width:100%}.planChart text{font-size:10px;fill:var(--muted)}.metricGroups{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.metricGroups button{font-size:14px;padding:10px} .portrait{background:var(--soft);color:var(--a);font-size:23px;overflow:hidden;box-shadow:0 0 0 2px var(--a)}
+.portrait img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.wallet{display:flex;align-items:center;gap:10px;flex:none;padding:2px}
+.balance{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:750;background:#ffce551a;border:1px solid #f9b53255;color:inherit;padding:8px 10px;border-radius:30px;min-height:42px}
+.balance i{border-radius:50%;display:grid;place-items:center;background:#ffda73;color:#96510e;border:2px solid #efa52f;font:900 11px sans-serif;width:19px;height:19px}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
+.faces button{font-size:28px;padding:10px 0}
+.faces [aria-pressed=true]{outline:2px solid var(--a)}
+</style>
 <main id="view">Abrindo o Beastly…</main><nav hidden id="nav"></nav><div id="toast" role=status hidden></div>
 <script>
 'use strict'
@@ -62,10 +70,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.6'){
+   if(release.result?.version!=='4.7'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.6',profile:!!D},'release')
+    store.put({version:'4.7',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -92,7 +100,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.6',profile:true},'release')
+ st.put({version:'4.7',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -169,7 +177,7 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage,graphPrefs,avatarPage][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
@@ -220,9 +228,46 @@ app.addEventListener('pointerdown',e=>{
  chart.setPointerCapture(e.pointerId);seek(e);chart.onpointermove=seek;chart.onlostpointercapture=()=>chart.onpointermove=null
 })
 function chartFor(k){metric=k;focusDate='';range=7;go(1)}
+const faces=['🐰','🐺','🐻','🦁','🐯','🐲','🐼','🦊']
+function portrait(){
+ const a=pref().avatar
+ if(faces.includes(a))return a
+ if(typeof a==='string'&&a.length<180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(a))return `<img alt="" src="${a}">`
+ return pref().name?esc(Array.from(pref().name)[0].toUpperCase()):icon('user')
+}
+function wallet(){
+ const n=Math.max(0,stats().coins)
+ return `<div class=wallet><button class=balance aria-label="${n} moedas · abrir arena e loja" onclick="openPage(16)"><i aria-hidden=true>◆</i>${n.toLocaleString('pt-BR')}</button><button aria-label="Alterar avatar" class="circle portrait" onclick="openPage(20)">${portrait()}</button></div>`
+}
+function avatarPage(){
+ return head('Seu avatar')+`<article><div class="circle portrait" style="width:104px;height:104px;font-size:54px;margin:10px auto 20px">${portrait()}</div>
+ <button class="primary full" onclick="$('avatarFile').click()">Escolher foto</button><input hidden type=file accept="image/*" id=avatarFile onchange="readAvatar(this)">
+ <p>A foto será recortada ao centro e ficará no aparelho e nos seus backups.</p></article>
+ <article><h3>Ícones de perfil</h3><div class=faces>${faces.map((f,i)=>`<button aria-label="${['Coelho','Lobo','Urso','Leão','Tigre','Dragão','Panda','Raposa'][i]}" aria-pressed="${pref().avatar===f}" onclick="setAvatar(faces[${i}])">${f}</button>`).join('')}</div>
+ <small>Trocar o avatar mantém seu Guardião e seu progresso.</small>
+ <button class="plain full" onclick="setAvatar('')">Usar avatar padrão</button></article>`
+}
+function setAvatar(avatar){
+ save({...D,prefs:{...pref(),avatar}},()=>{back();toast('Avatar atualizado')})
+}
+async function readAvatar(input){
+ const file=input.files[0]
+ if(!file||pending||busy)return
+ pending=true
+ let img,data
+ try{
+  img=await createImageBitmap(file)
+  const size=Math.min(img.width,img.height),c=document.createElement('canvas')
+  c.width=c.height=256
+  c.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,256,256)
+  data=c.toDataURL('image/jpeg',.87)
+ }catch{toast('Escolha uma foto válida.')}
+ finally{img?.close();pending=null;input.value=''}
+ if(data&&page===20)setAvatar(data)
+}
 function home(){
  const p=pref(),ds=lastDays(7),v=base[today()]||{},pendingDays=ds.filter(d=>base[d]?.pendingCount).reverse()
- return `<header><div><small class=cap>${date(today()).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</small><h1>${p.name?'Olá, '+esc(p.name.split(' ')[0]):'Meu dia'}</h1></div><button aria-label="Perfil" class=circle style="color:var(--a)" onclick="go(4)">${p.name?esc(p.name[0].toUpperCase()):icon('user')}</button></header>
+ return `<header><div style="min-width:0;overflow-wrap:anywhere"><small class=cap>${date(today()).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}</small><h1>${p.name?'Olá, '+esc(p.name.split(' ')[0]):'Meu dia'}</h1></div>${wallet()}</header>
  ${homeCards(`${activity()}${sportsCard(ds)}
  ${pendingDays.length?`<article><h3>Foi musculação?</h3>${pendingDays.map(d=>button(nice(d)+' · Classificar',"showDay('"+d+"')")).join('')}</article>`:''}
  <div class="row section"><h2>Hoje</h2><button class=plain onclick="openPage(2,today())">Registrar +</button></div><div class=grid>${[['s','steps','b'],['cardio','bolt','d']].map(([k,ic,c])=>`<article class=stat onclick="chartFor('${k}')" role=button tabindex=0><div class=lead>${ico(ic,c)}${fields[k][0]}</div><div class=num>${fmt(k==='cardio'?(v.cardio??0):v[k])}<small>${k==='s'?'':fields[k][1]}</small></div>${spark(k,c)}</article>`).join('')}</div><p>Barras dos últimos 7 dias. Toque para explorar.</p>
@@ -339,7 +384,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.6</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.7</p>`
 }
 function settings(){
  let p=pref()
