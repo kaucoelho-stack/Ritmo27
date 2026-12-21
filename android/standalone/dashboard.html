@@ -31,7 +31,7 @@ function flushSync(){if(queued&&loaded&&!busy){let a=queued;queued=null;receiveH
 function receiveHealth(rows,n,mask=7){
  if(!loaded||busy){queued=[rows,n,mask];return}
  perm=n
- status=n<0?'Não foi possível atualizar. Tente novamente.':n===0?'Autorize os dados que deseja importar.':`${n}/7 permissões · ${Object.keys(rows).length} de 7 dias · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
+ status=n<0?'Não foi possível atualizar. Tente novamente.':n===0?'Autorize os dados que deseja importar.':`${n}/9 permissões · ${Object.keys(rows).length} de 7 dias · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
  if(n>0&&Object.keys(rows).length){
   const merged={...cache}
   for(let d of lastDays(7)){
@@ -62,10 +62,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.3'){
+   if(release.result?.version!=='4.4'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.3',profile:!!D},'release')
+    store.put({version:'4.4',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -89,8 +89,10 @@ function save(next,after=()=>go(0),newHealth){
  let tx=db.transaction('local','readwrite'),st=tx.objectStore('local')
  tx.onabort=()=>{busy=false;toast('Não foi possível salvar. Confira o espaço livre.');flushSync()}
  tx.oncomplete=()=>{busy=false;D=next;if(newHealth)cache=newHealth;dirty=false;after();flushSync()}
+ next.weekPlans={...next.weekPlans}
+ for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.3',profile:true},'release')
+ st.put({version:'4.4',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -138,7 +140,7 @@ function merge(){
  base={}
  for(let d of new Set([...Object.keys(cache),...Object.keys(D.r)])){
   let z={...cache[d],...D.r[d]}
-  classifyStrength(z,d)
+  derive(z);classifyStrength(z,d)
   if(z.t==='skip'){z.t='';z.force=0}
   if(!z.t&&z.force)z.t='Força'
   z.l=z.t?1:0
@@ -167,13 +169,14 @@ function draw(keep=false){
  const y=scrollY;theme();if(D){merge();schedule()}
  bar.hidden=!D||page===2||page>4
  bar.innerHTML=['home','graph','plus','book','user'].map((k,i)=>`<button aria-label="${navNames[i]}" class="${i===2?'plus':page===i?'current':''}" onclick="${i===2?'openPage(2,today())':'go('+i+')'}">${icon(k)}${i===2?'':navNames[i]}</button>`).join('')
- app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage][page]():setup()
+ app.innerHTML=D?[home,charts,editor,diary,profile,settings,rewards,album,medicine,medEdit,routine,layout,report,()=>head('Resumo semanal')+radar(lastDays(7))+activity(),dayView,planner,arena,rulePage,bodyPage][page]():setup()
  app.className=keep?'':'fade'
  if(page===1&&focusDate&&lastDays(range).includes(focusDate))selectDate(focusDate);if(page===1)$('metrics').querySelector('.selected').scrollIntoView({block:'nearest',inline:'center'});if(page===2||page===5||!D){let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();submitForm()}}
  if([9,10,11].includes(page)){
  let f=$('form');f.oninput=()=>dirty=true;f.onsubmit=e=>{e.preventDefault();[saveMed,saveRoutine,saveLayout][page-9]()}
  if(page===9)$('freq').onchange=()=>{$('weekdays').hidden=$('freq').value!=='weekly';$('everyBox').hidden=$('freq').value!=='interval'}
  }
+ if(page===18){if($('delta'))compareBody();$('bodyPrefs').oninput=()=>dirty=true;$('bodyPrefs').onsubmit=e=>{e.preventDefault();save({...D,height:+$('height').value||null,fatGoal:+$('fatGoal').value||null},finish)}}
  if(page!==12)reportIndex=0
  if(page===15){$('form').oninput=()=>dirty=true;$('form').onsubmit=e=>{e.preventDefault();saveSplit()}}
  if(page===2&&section==='t')$('t').onchange=()=>{let i=letters.indexOf($('t').value);$('muscles').value=split()[i]||'';syncGroups($('muscles'));dirty=true}
@@ -205,11 +208,14 @@ function spark(k,c){
  return `<svg class=spark viewBox="0 0 140 36">${vals.map((v,i)=>{let h=3+31*(v||0)/max;return `<rect x="${i*20+2}" y="${35-h}" width="14" height="${h}" rx="5" fill="var(--${c})" opacity="${v==null?.13:i===6?1:.65}"/>`}).join('')}</svg>`
 }
 app.addEventListener('pointerdown',e=>{
- let chart=e.target.closest('.chart'),slider=app.querySelector('input[aria-label="Explorar registros"]')
- if(!slider||!chart||chart!==app.querySelector('.chart'))return
+ let chart=e.target.closest('.chart'),days=page===1?entries(metric,lastDays(range)):[]
+ if(!chart||!days.length||chart!==app.querySelector('.chart'))return
+ if(days.length===1){selectDate(days[0]);return}
  function seek(ev){
  let b=chart.getBoundingClientRect(),x=clamp(((ev.clientX-b.left)*310/b.width-38)/260)*(range-1),ds=lastDays(range)
- selectDate(ds[Math.round(x)])
+ let d=days.reduce((a,d)=>Math.abs(ds.indexOf(d)-x)<Math.abs(ds.indexOf(a)-x)?d:a)
+ if(focusDate!==d){selectDate(d);if(typeof Ritmo!=='undefined'&&Ritmo.tick)Ritmo.tick()}
+ let tip=$('measureTip');tip.hidden=false;tip.textContent=nice(d)+' · '+fmt(base[d][metric])+' '+fields[metric][1]
  }
  chart.setPointerCapture(e.pointerId);seek(e);chart.onpointermove=seek;chart.onlostpointercapture=()=>chart.onpointermove=null
 })
@@ -233,7 +239,7 @@ function classify(d,t){
  let z={note:'',...D.r[d],t}
  save({...D,r:{...D.r,[d]:z}},()=>{draw(true);toast('Classificação salva • Edite no Diário')})
 }
-function syncCard(){return `<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div><p>${status}</p><button class=full onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>${perm<7?'<button class="primary full" onclick="Ritmo.authorize()">Escolher permissões</button>':''}</article>`}
+function syncCard(){return `<article><div class=lead>${ico('sync','b')}<h3>Conexão Saúde</h3></div><p>${status}</p><button class=full onclick="Ritmo.refresh();toast('Consultando os últimos 7 dias…')">Atualizar últimos 7 dias</button>${perm<9?'<button class="primary full" onclick="Ritmo.authorize()">Escolher permissões</button>':''}</article>`}
 function xpCard(){
  const xp=sum('l',all())*50+all().filter(d=>base[d].seconds>0).length*25
  return `<article onclick="openPage(6)" role=button tabindex=0><div class=row><div class=lead>${ico('cup','d')}<b>Nível ${1+Math.floor(xp/250)}</b></div><strong class=lead>${xp} XP ${icon('next')}</strong></div><div class=bar style="margin:15px 0 8px"><i style="width:${xp%250/2.5}%"></i></div><small>${250-xp%250} XP para o próximo nível</small></article>`
@@ -257,7 +263,7 @@ function annual(){
  <text x="35" y="144">Jan</text><text x="150" y="144">Jun</text><text x="277" y="144">Dez</text></svg>${ws.length?'':'<p>A curva real começa com a primeira pesagem do ano.</p>'}</article>`
 }
 function charts(){
- const k=metric,[title,u]=fields[k],ds=lastDays(range),logged=entries(k,ds),vals=logged.map(d=>base[d][k]),line=['w','c'].includes(k),showPlan=mode()==="loss"&&range===365&&k==='w',ref=showPlan?[D.g,D.b]:[],lo=line?Math.min(...vals,...ref,Dummy())-0.5:0,hi=Math.max(...vals,...ref,lo+1)*1.001+(line?.5:0)
+ const k=metric,[title,u]=fields[k],ds=lastDays(range),logged=entries(k,ds),vals=logged.map(d=>base[d][k]),line=bodyKeys.includes(k),showPlan=mode()==="loss"&&range===365&&k==='w',ref=showPlan?[D.g,D.b]:[],lo=line?Math.min(...vals,...ref,Dummy())-0.5:0,hi=Math.max(...vals,...ref,lo+1)*1.001+(line?.5:0)
  function Dummy(){return vals.length||showPlan?Infinity:0}
  const X=i=>38+i*260/(range-1),Y=v=>142-(v-lo)/(hi-lo)*122
  const pts=logged.map(d=>[X(ds.indexOf(d)),Y(base[d][k])])
@@ -270,7 +276,7 @@ function charts(){
 
 
  let color={s:'b',cardio:'d',k:'c'}[k]||'a'
- return head('Evolução')+`<div class=scroll id=metrics>${['w','workouts','c','s','cardio','k','p','h','water','carb','lip','fiber','lean','fat','sleep'].map(j=>`<button class="${k===j?'selected':''}" onclick="metric='${j}';focusDate='';draw()">${fields[j][0]}</button>`).join('')}</div>
+ return head('Evolução')+`<div class=scroll id=metrics>${['w','workouts','c','s','cardio','k','p','h','water','carb','lip','fiber','lean','fat','muscle','bodyWater','fatKg','bmr','bmi','sleep'].map(j=>`<button class="${k===j?'selected':''}" onclick="metric='${j}';focusDate='';draw()">${fields[j][0]}</button>`).join('')}</div>
  <div class=segments>${[7,30,90,365].map(n=>`<button class="${range===n?'active':''}" onclick="range=${n};focusDate='';draw()">${n===365?'1 ano':n+' dias'}</button>`).join('')}</div>
  <article style="--color:var(--${color})"><div class=row><h3>${title}</h3><small id=pointDate>${last?nice(last):'Sem registro'}</small></div><div class=num id=point>${fmt(v)}<small>${u}</small></div>
  ${last?`<svg class=chart viewBox="0 0 310 170" role=img aria-label="Evolução de ${title}"><defs><linearGradient id=area x2="0" y2="1"><stop stop-color="var(--color)" stop-opacity=".26"/><stop offset="1" stop-color="var(--color)" stop-opacity="0"/></linearGradient></defs>
@@ -279,10 +285,10 @@ function charts(){
  ${line?`<polygon points="${pts[0][0]},142 ${points} ${pts.at(-1)[0]},142" fill="url(#area)"/><polyline points="${points}" fill="none" stroke="var(--color)" stroke-width="2.8" stroke-linejoin="round"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${pts.length<50?3:1}" fill="var(--color)"/>`).join('')}`:pts.map(([x,y])=>`<path d="M${x} 142V${y}" stroke="var(--color)" stroke-width="${Math.min(18,188/range)}" stroke-linecap="round"/>`).join('')}
  <circle id=cursor cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="5" fill="var(--color)" stroke="var(--panel)" stroke-width="2"/>
  <text x="32" y="165">${nice(ds[0])}</text><text x="304" y="165" text-anchor="end">${nice(today())}</text></svg>
- <input type=range aria-label="Explorar registros" min=0 max="${logged.length-1}" value="${logged.length-1}" oninput="probe(+this.value)">
- <div class=row><small>${logged.length} dias com dados</small><small>Média ${fmt(avg(k,ds))} ${u}</small></div>`:`<p>Sem dados neste período. Experimente outro intervalo ou registre seu dia.</p>`}
+ <div id=measureTip class=pill hidden></div>
+ <div class=row><small>${logged.length} ${logged.length===1?'dia':'dias'} com dados</small><small>Média ${fmt(avg(k,ds))} ${u}</small></div>`:`<p>Sem dados neste período. Experimente outro intervalo ou registre seu dia.</p>`}
  </article>
- <label>Treinos do dia · toque no gráfico ou escolha a data<input id=pickDay type=date min="${ds[0]}" max="${today()}" value="${ds.includes(focusDate)?focusDate:last||today()}" onchange="if(this.value&&this.validity.valid)selectDate(this.value)"></label>
+ <label>${bodyKeys.includes(k)?'Composição corporal':fields[k][0]} · escolha a data<input id=pickDay type=date min="${ds[0]}" max="${today()}" value="${ds.includes(focusDate)?focusDate:last||today()}" onchange="if(this.value&&this.validity.valid)selectDate(this.value)"></label>
  <div id=graphDay>${graphDay(ds.includes(focusDate)?focusDate:last||today())}</div>
  ${['workouts','cardio'].includes(k)?`<article><h3>Total · ${range} dias</h3><p>Musculação · ${sum('l',ds)} dias · ${sum('minutes',ds)} min identificados</p><b>Aeróbico · ${duration(sum('seconds',ds))}</b></article>${breakdown(ds)}`:''}
  ${k==='w'?`<article><h3>Tendência de peso</h3><p>${forecast}</p><small>Variação desde o início · ${fmt(weight()-D.b)} kg</small></article>`:''}
@@ -309,7 +315,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Ritmo?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Ritmo</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo · Versão 4.3</p>`
+ return head('Perfil')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead>${ico('user')}<h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Ritmo · Versão 4.4</p>`
 }
 function settings(){
  let p=pref()
@@ -379,10 +385,11 @@ function sportsCard(ds){
 }
 function editor(){
  let z=D.r[day]||{},auto=cache[day]||{},ref=z.w||weight()
- let inp=k=>{let [l,u,a,b]=fields[k];return num(k,l+(k==='s'?'':' · '+u),z[k],a,b,['w','c','a','fat','lean'].includes(k)?.01:1,false,auto[k]==null?'':fmt(auto[k])+' auto')}
+ let inp=k=>{let [l,u,a,b]=fields[k];return num(k,l+(k==='s'?'':' · '+u),z[k],a,b,['w','c','a','fat','lean','muscle','fatKg','bodyWater'].includes(k)?.01:1,false,auto[k]==null?'':fmt(auto[k])+' auto')}
  let start=head(section?sections[section][0]:'Registrar')+`<label>Data<input type=date max="${today()}" value="${day}" ${mediaIndex>=0?'disabled':''} onchange="if(this.value&&this.validity.valid&&leave()){day=this.value;dirty=false;draw()}else this.value=day"></label><form id=form>`
  if(!section)return start+`<p>Escolha o que quer registrar.</p><div class=grid>${Object.entries(sections).filter(([k])=>k!=='media'&&(k!=='a'||z.a!=null)).map(([k,[l,ic,c]])=>`<button class=card style="text-align:left;overflow-wrap:anywhere" type=button onclick="quick('${k}',day)">${ico(ic,c)}<div style="margin-top:10px">${l}</div></button>`).join('')}</div>${sessions(day)?'<article><h3>Atividades do dia</h3>'+sessions(day)+'</article>':''}${button('Medicamentos','openPage(8)')}</form>`
  let body={
+ body:()=>'<p>Preencha apenas o que desejar. Campos vazios usam os valores automáticos disponíveis. Para corrigir uma medida importada, digite o valor manualmente.</p>'+keys().map(inp).join(''),
  w:()=>`${inp('w')}<div class=row><button type=button class=circle aria-label="Diminuir peso" onclick="weightSlide(+($('w').value||${ref})-.1)">−</button><input type=range min="${Math.max(20,Math.floor(ref-5))}" max="${Math.min(500,Math.ceil(ref+5))}" value="${ref}" id=scale step=0.1 aria-label="Peso" oninput="weightSlide(+this.value)"><button type=button class=circle aria-label="Aumentar peso" onclick="weightSlide(+($('w').value||${ref})+.1)">+</button></div><p>O ajuste é de 100 g por toque.</p>`,
  c:()=>inp('c'),m:()=>`<p>Os valores do relógio entram automaticamente. Corrija aqui apenas bicicleta e passos. As outras modalidades são importadas separadamente.</p>${inp('m')}${inp('s')}`,
  water:()=>inp('water')+'<small>Total do dia em ml</small>',fat:()=>inp('fat'),lean:()=>inp('lean'),sleep:()=>inp('sleep'),
@@ -394,7 +401,7 @@ function editor(){
  }[section]()
  return start+`<article>${body}<button class="primary full">Salvar ${sections[section][0].toLowerCase()}</button></article></form>${(section==='media'?mediaIndex>=0:keys().some(k=>z[k]!=null&&z[k]!==''))?'<button class="full danger" onclick="removePart()">Excluir somente este registro</button>':''}`
 }
-function keys(){return ({t:['t','muscles'],m:['s','m'],food:['k','p','h','carb','lip','fiber','complete'],media:['media','e']})[section]||[section]}
+function keys(){return ({body:bodyKeys.slice(0,-1),t:['t','muscles'],m:['s','m'],food:['k','p','h','carb','lip','fiber','complete'],media:['media','e']})[section]||[section]}
 function persist(z){
  let r={...D.r}
  if(Object.values(z).some(v=>v!==''&&v!=null))r[day]=z;else delete r[day]
@@ -437,6 +444,10 @@ function pickTrain(el,k){$('t').value=k;for(let b of el.parentElement.children)b
 function finish(){dirty=false;if(stack.length)back();else go(0);toast('Alterações salvas')}
 async function submitForm(){
  if(busy||pending)return
+ if(page===2&&section==='body'){
+ let w=+$('w').value||cache[day]?.w
+ if(w&&['fatKg','lean','muscle','bodyWater'].some(k=>+$(k).value>w))return toast('Confira as massas e o peso informados.')
+ }
  if(page!==2){
   let b=+$('b').value,g=+$('g').value,x=+$('x').value
   if(!(b>g&&g>=x))return toast('A meta deve ficar abaixo do início e a extra até a meta.')
@@ -465,7 +476,7 @@ function validate(v){
      if(!Object.hasOwn(fields,k)||!Number.isFinite(n)||n<fields[k][2]||n>fields[k][3])throw Error()
     }else if(k==='sessions'){
      if(!Array.isArray(n)||!n.every(x=>Array.isArray(x)&&(x.length===3||(x.length===4||x.length===5&&typeof x[4]==='boolean')&&Number.isInteger(x[3])&&x[3]>=0&&x[3]<86400)&&typeof x[0]==='string'&&/^[0-9]{2}:[0-9]{2}$/.test(x[0])&&typeof x[1]==='string'&&Object.hasOwn(sportNames,x[1])&&Number.isSafeInteger(x[2])&&x[2]>=0))throw Error()
-    }else if(!['s','m','k','p','other','force','om','fm','w','fat','lean','sleep','carb','lip','fiber'].includes(k)||!Number.isFinite(n)||n<0)throw Error()
+    }else if(!['s','m','k','p','other','force','om','fm','bodyWater','bmr','w','fat','lean','sleep','carb','lip','fiber'].includes(k)||!Number.isFinite(n)||n<0)throw Error()
    }
   }
  }
@@ -639,10 +650,10 @@ function saveMed(){
 
 Object.assign(fields,{water:['Água','ml',0,30000],carb:['Carboidratos','g',0,5000],lip:['Gorduras','g',0,5000],fiber:['Fibras','g',0,1000],fat:['Gordura corporal','%',0,100],lean:['Massa magra','kg',0,500],sleep:['Sono','min',0,1440]})
 Object.assign(sections,{water:['Água','plus','b'],fat:['Gordura corporal','scale','c'],lean:['Massa magra','scale','a'],sleep:['Sono','book','a']})
-const cards={daily:'Metas do dia',month:'Meta mensal',weight:'Peso',radar:'Radar semanal',activity:'Atividade',meds:'Medicamentos',food:'Alimentação',water:'Água',sleep:'Sono',xp:'Guardião e arena',photos:'Fotos'}
+const cards={daily:'Metas do dia',flame:'Ofensiva',composition:'Composição corporal',month:'Meta mensal',weight:'Peso',radar:'Radar semanal',activity:'Atividade',meds:'Medicamentos',food:'Alimentação',water:'Água',sleep:'Sono',xp:'Guardião e arena',photos:'Fotos'}
 const targets=['water','k','p','carb','lip','fiber'],modes={loss:'Perder peso',maintain:'Manter peso',gain:'Ganhar massa magra',fit:'Condicionamento'}
 const year=()=>D?.plan?.year||2027,mode=()=>D?.plan?.mode||'loss'
-const order=()=>[...new Set([...(D.plan?.order?.includes('daily')?[]:['daily']),...(D.plan?.order||[]),...Object.keys(cards)])]
+const order=()=>[...new Set([...(D.plan?.order&&!D.plan.order.includes('flame')?['flame','composition']:[]),...(D.plan?.order?.includes('daily')?[]:['daily']),...(D.plan?.order||[]),...Object.keys(cards)])]
 function visible(k){return k==='food'?pref().showFood:k==='xp'?pref().showXP:!(D.plan?.hide||['photos']).includes(k)}
 function layout(){
  let p=D.plan||{}
@@ -686,7 +697,7 @@ function metrics(title,keys,part){
  return `<article><div class=row><h3>${title}</h3>${buttonSmall('Registrar +',"quick('"+part+"',today())")}</div>${keys.map(k=>`<button class="row full" onclick="chartFor('${k}')"><span>${fields[k][0]}</span><strong>${fmt(base[today()]?.[k])}${D.plan?.[k]?' / '+fmt(D.plan[k]):''} ${fields[k][1]}</strong></button>`).join('')}${part==='food'?'<small>'+(D.r[today()]?.complete?'Dia confirmado':'Dados possivelmente parciais')+'</small>':''}</article>`
 }
 function homeCards(activityHTML){
- let map={daily:dailyCard(today(),true),month:monthly(),weight:mode()==='loss'?hero():metrics('Peso',['w','lean','fat'],'w'),activity:activityHTML,radar:radar(lastDays(7)),food:metrics('Alimentação',targets.slice(1),'food'),water:metrics('Hidratação',['water'],'water'),sleep:metrics('Descanso',['sleep'],'sleep'),xp:petCard(),photos:button('Comparar fotos','openPage(7)'),meds:todayMeds()}
+ let map={flame:flame(),composition:bodyCard(),daily:dailyCard(today(),true),month:monthly(),weight:mode()==='loss'?hero():metrics('Peso',['w','lean','fat'],'w'),activity:activityHTML,radar:radar(lastDays(7)),food:metrics('Alimentação',targets.slice(1),'food'),water:metrics('Hidratação',['water'],'water'),sleep:metrics('Descanso',['sleep'],'sleep'),xp:petCard(),photos:button('Comparar fotos','openPage(7)'),meds:todayMeds()}
  return order().filter(visible).map(k=>map[k]).join('')
 }
 
@@ -705,7 +716,7 @@ function extras(v){
  }
  if(plan&&(!Number.isInteger(plan.dailyCardio??0)||typeof (plan.liftDays??'')!=='string'||typeof plan.mode!=="string"||!Object.hasOwn(modes,plan.mode)||!Number.isInteger(plan.year)||!plan.order.every(k=>Object.hasOwn(cards,k))||!Array.isArray(plan.hide)||!targets.concat('target').every(k=>plan[k]==null||Number.isFinite(plan[k]))))throw Error()
  for(let a of Object.values(alerts)){if(!validTime(a.time)||typeof a.days!=='string'||!/^[0-6]*$/.test(a.days))throw Error();a.on=false}
- return {...restoreRules(v),...checkGame(v),meds,log,plan,alerts}
+ return {...extra44(v),...restoreRules(v),...checkGame(v),meds,log,plan,alerts}
 }
 
 
@@ -749,6 +760,8 @@ function dayView(){
  return head('Meu dia')+`<div class=row>${buttonSmall('‹ Anterior','showDay(offset(day,-1))')}${day<today()?buttonSmall('Próximo ›','showDay(offset(day,1))'):''}</div>`+dailyCard(day)+trainingList(day)
 }
 function graphDay(d){
+ if(bodyKeys.includes(metric))return bodyData(d)
+ if(!['workouts','cardio','s'].includes(metric))return button('Ver dia '+br(d),"showDay('"+d+"')")
  return `<div class=row><b>${dayNames[date(d).getDay()]} · ${br(d)}</b>${buttonSmall('Ver dia ›',"showDay('"+d+"')")}</div>`+trainingList(d)
 }
 function selectDate(d){
@@ -762,7 +775,7 @@ function selectDate(d){
  if(cursor){
  cursor.style.display=i<0?'none':''
  if(i>=0){
- app.querySelector('input[aria-label="Explorar registros"]').value=i
+
  let p=document.querySelectorAll('.chart polyline~circle:not(#cursor),.chart path[stroke-linecap=round]')[i]
  if(p){let pt=p.tagName==='circle'?{x:p.cx.baseVal.value,y:p.cy.baseVal.value}:p.getPointAtLength(p.getTotalLength());cursor.setAttribute('cx',pt.x);cursor.setAttribute('cy',pt.y)}
  }
@@ -807,8 +820,8 @@ function stats(){
  let p=pet(),steps=days.filter(d=>base[d].l&&base[d].seconds>0).length
  let week=offset(today(),-(date(today()).getDay()+6)%7),active=days.filter(d=>d>=week).length
  let coins=days.length*20+steps*5-p.owned.reduce((a,i)=>a+loot[i][2],0)
- let streak=0,end=days.at(-1)
- if(end&&end>=offset(today(),-1))while(days.includes(offset(end,-streak)))streak++
+ let {streak,bonus}=weekly();coins+=bonus
+
  return {xp,level:1+Math.floor(xp/250),days,coins,week,active,streak}
 }
 function bunny(g=pet().gear){
@@ -876,7 +889,7 @@ function duel(i){
 
 function arena(){
  let p=pet(),s=stats(),x=player(),team=[x,...p.friends.filter(y=>y.week===s.week)],damage=team.reduce((a,y)=>a+y.charge,0)
- return head('Arena')+`<article class=den><div class=row><b>${esc(p.name)} · Nível ${s.level}</b><b>◆ ${Math.max(0,s.coins)}</b></div>${bunny()}<div class=row><b>${s.xp} XP</b><span>${s.streak} dias seguidos</span></div><p>+20 moedas por dia com treino e +5 ao completar força e aeróbico no mesmo dia. O saldo acompanha correções no histórico. Descansar preserva seu nível.</p></article>
+ return head('Arena')+flame()+`<article class=den><div class=row><b>${esc(p.name)} · Nível ${s.level}</b><b>◆ ${Math.max(0,s.coins)}</b></div>${bunny()}<div class=row><b>${s.xp} XP</b><span>${s.streak} sem. de ofensiva</span></div><p>+20 moedas por dia com treino e +5 ao completar força e aeróbico no mesmo dia. O saldo acompanha correções no histórico. Descansar preserva seu nível.</p></article>
  <article><h3>Duelo · três rodadas</h3><p>Defesa vence ataque, finta vence defesa e ataque vence finta. Vantagem vale 22 pontos. Poder por rodada · ${power(x)}.</p><label>Nome do guardião<input id=nickname maxlength=20 value="${esc(p.name)}"></label>
  ${[0,1,2].map(i=>choose('action'+i,'Rodada '+(i+1),actions,p.moves[i])).join('')}
  <button class="primary full" onclick="updatePet({name:$('nickname').value.trim()||'Pingo',moves:[0,1,2].map(i=>$('action'+i).value).join('')})">Salvar nome e estratégia</button>
@@ -957,6 +970,68 @@ function restoreRules(v){
  if(sessionChoices.constructor!==Object||typeof forceSince!=='string'||forceSince&&!/^\d{4}-\d\d-\d\d$/.test(forceSince))throw Error()
  for(let [key,val] of Object.entries(sessionChoices))if(!/^\d{4}-\d\d-\d\d_(other|misc)_[\d:]+$/.test(key)||!['force','other'].includes(val))throw Error()
  return {sessionChoices,forceSince}
+}
+
+
+const bodyKeys=['w','fat','fatKg','lean','muscle','bodyWater','bmr','c','bmi']
+Object.assign(fields,{fatKg:['Massa de gordura','kg',0,500],muscle:['Músculo esquelético','kg',0,500],bodyWater:['Água corporal','kg',0,500],bmr:['Metabolismo basal','kcal/dia',1,9999],bmi:['IMC','kg/m²',0,500]})
+sections.body=['Composição corporal','scale','b']
+function derive(z){
+ if(z.w&&z.fatKg!=null&&z.fatKg<=z.w)z.lean??=+(z.w-z.fatKg).toFixed(1)
+ if(z.w&&z.fat!=null&&z.fatKg==null){
+ z.fatKg??=+(z.w*z.fat/100).toFixed(1)
+ z.lean??=+(z.w-z.fatKg).toFixed(1)
+ }
+ if(z.w&&D.height)z.bmi=+(z.w/(D.height/100)**2).toFixed(1)
+}
+function source(d,k){return D.r[d]?.[k]!=null?'Manual':cache[d]?.[k]!=null?'Conexão Saúde':'Cálculo'}
+function bodyData(d){
+ let z=base[d]||{}
+ return `<article><div class=row><h3>${nice(d)}</h3>${buttonSmall('Editar',"quick('body','"+d+"')")}</div>${bodyKeys.filter(k=>z[k]!=null).map(k=>`<div class="line row"><div>${fields[k][0]}<br><small>${source(d,k)}</small></div><strong>${fmt(z[k])} ${fields[k][1]}</strong></div>`).join('')||'<p>Sem medições nesta data.</p>'}</article>`
+}
+function bodyDates(){return all().filter(d=>bodyKeys.some(k=>base[d][k]!=null))}
+function bodyCard(){
+ let d=entries('fat').at(-1)||bodyDates().at(-1),z=base[d]||{}
+ return `<article><div class=row><h3>Composição corporal</h3>${buttonSmall('Explorar ›','openPage(18)')}</div><p>${d?br(d):'Faça sua primeira medição'}</p><div class=grid><div>Gordura<b class=num style="display:block;font-size:24px">${fmt(z.fat)}%</b></div><div>Massa magra<b class=num style="display:block;font-size:24px">${fmt(z.lean)} kg</b></div></div>${D.fatGoal?'<p>Meta · '+fmt(D.fatGoal)+'%</p>':''}<small>${z.lean!=null?'Massa magra · '+source(d,'lean'):''}</small></article>`
+}
+function compareBody(){
+ let a=$('older').value,b=$('newer').value
+ if(a>=b)return $('delta').innerHTML='<p>Escolha uma primeira data anterior à segunda.</p>'
+ let x=base[a],y=base[b],keys=bodyKeys.filter(k=>x[k]!=null&&y[k]!=null)
+ $('delta').innerHTML=keys.map(k=>`<div class="row line"><div>${fields[k][0]}<br><small>${fmt(x[k])} → ${fmt(y[k])}</small></div><b>${y[k]>x[k]?'+':''}${fmt(y[k]-x[k])} ${k==='fat'?'p.p.':fields[k][1]}</b></div>`).join('')||'<p>Sem medidas em comum.</p>'
+ if(y.fatKg<x.fatKg&&y.muscle>=x.muscle)$('delta').innerHTML+='<p>Menos gordura estimada e músculo preservado ou maior. Possível recomposição. A hidratação pode alterar as estimativas.</p>'
+}
+function bodyPage(){
+ let ds=bodyDates()
+ return head('Composição corporal')+button('Registrar medidas',"quick('body',today())")+button('Comparar fotos','openPage(7)')+`<article><h3>Comparar medições</h3>${ds.length>1?['older','newer'].map((id,i)=>`<label>${i?'Até':'De'}<select id=${id} onchange="compareBody()">${ds.map(d=>`<option value="${d}" ${d===ds.at(i?-1:-2)?'selected':''}>${br(d)}</option>`).join('')}</select></label>`).join('')+'<div id=delta></div>':'<p>Registre duas datas para comparar.</p>'}<small>Massa magra inclui água e outros tecidos. Músculo esquelético é uma medida separada.</small></article>
+ <article><h3>Histórico</h3><div class=scroll>${bodyKeys.map(k=>buttonSmall(fields[k][0],"chartFor('"+k+"')")).join('')}</div></article>
+ <form id=bodyPrefs><article>${num('height','Altura em cm para IMC',D.height,80,250,.1)}${num('fatGoal','Meta de gordura · %',D.fatGoal,1,99,.1)}<button class="primary full">Salvar ajustes</button></article></form>${ds.length?bodyData(ds.at(-1)):''}`
+}
+function monday(d){return offset(d,-((date(d).getDay()+6)%7))}
+function weekly(){
+ let w=monday(today()),prev=offset(w,-7),groups={},passes=D.passes||[],plans=D.weekPlans||{}
+ for(let d of all())if(base[d].l&&d<=today()){let k=monday(d);groups[k]=(groups[k]||0)+1}
+ let target=k=>plans[k]||pref().lift,perfect=k=>(groups[k]||0)>=target(k)
+ let wins=Object.keys(groups).filter(perfect),spent=passes.filter(k=>!perfect(k)),streak=perfect(w)?1:0
+ for(let k=prev;perfect(k)||spent.includes(k);k=offset(k,-7))streak++
+ return {streak,bonus:wins.length*40-spent.length*20,done:groups[w]||0,goal:target(w),can:!passes.includes(prev)&&!perfect(prev)&&groups[prev]===target(prev)-1&&target(prev)>1,prev,w,perfect:perfect(w),protected:spent.includes(prev)}
+}
+function protect(){
+ let a=weekly()
+ if(!a.can||stats().coins<20)return toast('Confira a meta e o saldo.')
+ if(confirm('Usar 20 moedas para proteger a semana anterior? Não adiciona treino, XP ou bônus.'))save({...D,passes:[...D.passes||[],a.prev]},()=>draw(true))
+}
+function flame(){
+ let a=weekly(),ds=lastDays(7,offset(a.w,6))
+ return `<article style="background:linear-gradient(130deg,#38215f,#1c1838);color:white"><div class=row><h3>🔥 Ofensiva</h3><b>${a.streak} ${a.streak===1?'semana':'semanas'}</b></div><div class=daystrip>${ds.map(d=>`<div style="text-align:center;padding:8px 0;border-radius:18px;color:${base[d]?.l?'#122':'#eee'};background:${base[d]?.l?'#6ff7cc':'#ffffff14'}">${dayNames[date(d).getDay()]}<br>${base[d]?.l?'✓':+d.slice(-2)}</div>`).join('')}</div>
+ <b>${a.perfect?'Semana perfeita · +40 moedas':a.done+' / '+a.goal+' dias de força · bônus de 40 moedas'}</b>
+ <p style="color:#ddd">Segunda a domingo. Descanse de graça entre treinos. Se faltar só um dia de força, use 20 moedas na semana seguinte para manter a sequência, sem bônus.</p>
+ ${a.can?button('Proteger semana passada · ◆ 20','protect()'):a.protected?'Semana anterior protegida':''}</article>`
+}
+function extra44(v){
+ let {height,fatGoal,weekPlans={},passes=[]}=v
+ if(height!=null&&(!Number.isFinite(height)||height<80||height>250)||fatGoal!=null&&(!Number.isFinite(fatGoal)||fatGoal<1||fatGoal>99)||weekPlans.constructor!==Object||!Array.isArray(passes)||![...Object.keys(weekPlans),...passes].every(k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&monday(k)===k)||!Object.values(weekPlans).every(n=>Number.isInteger(n)&&n>=1&&n<=7))throw Error()
+ return {height,fatGoal,weekPlans,passes}
 }
 
 </script></html>
