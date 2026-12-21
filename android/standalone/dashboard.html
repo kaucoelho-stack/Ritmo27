@@ -70,10 +70,10 @@ request.onsuccess=()=>{
    cache=health.result??JSON.parse(localStorage.getItem('sync')||'{}')
    if(!cache||typeof cache!=='object'||(!D&&(release.result?.profile||snap.result))||(D&&(!D.r||!Number.isFinite(D.b))))throw Error()
    checkpoint=!!snap.result
-   if(release.result?.version!=='4.7'){
+   if(release.result?.version!=='4.8'){
     if(D){store.put({data:D,health:cache,created:Date.now()},'checkpoint');checkpoint=true}
     store.put(cache,'health')
-    store.put({version:'4.7',profile:!!D},'release')
+    store.put({version:'4.8',profile:!!D},'release')
    }
   }catch{tx.abort()}
  }
@@ -100,7 +100,7 @@ function save(next,after=()=>go(0),newHealth){
  next.weekPlans={...next.weekPlans}
  for(let d of [...Object.keys(newHealth||cache),...Object.keys(next.r)]){let k=monday(d);if(k<monday(today()))next.weekPlans[k]??=pref().lift}
  st.put(next,'v1')
- st.put({version:'4.7',profile:true},'release')
+ st.put({version:'4.8',profile:true},'release')
  if(newHealth)st.put(newHealth,'health')
 }
 const cardioKinds=['walk','run','tread','bike','elliptical','stairs','swim','soccer','basket','row','hike']
@@ -289,12 +289,34 @@ function xpCard(){
  const xp=sum('l',all())*50+all().filter(d=>base[d].seconds>0).length*25
  return `<article onclick="openPage(6)" role=button tabindex=0><div class=row><div class=lead>${ico('cup','d')}<b>Nível ${1+Math.floor(xp/250)}</b></div><strong class=lead>${xp} XP ${icon('next')}</strong></div><div class=bar style="margin:15px 0 8px"><i style="width:${xp%250/2.5}%"></i></div><small>${250-xp%250} XP para o próximo nível</small></article>`
 }
+function startWeights(){
+ return entries('w').filter(d=>d<=today()&&base[d].w>D.g&&base[d].w<=500)
+}
+function setStart(){
+ const d=$('startDate').value
+ if(!startWeights().includes(d))return toast('Escolha uma pesagem acima da meta.')
+ const b=+base[d].w.toFixed(2)
+ if(b<=D.g)return toast('O início precisa estar acima da meta.')
+ save({...D,b,prefs:{...pref(),weightStart:d}},()=>{draw(true);toast('Ponto de partida atualizado')})
+}
+function startCard(){
+ const ds=startWeights().reverse(),d=pref().weightStart
+ return `<article><div class=row><h3>Início · ${fmt(D.b)} kg</h3><button class=plain onclick="openPage(5)">Editar perfil</button></div>
+ ${d?`<small>Desde ${br(d)}</small>`:''}
+ ${ds.length?`<${d?'details':'div'}>${d?'<summary>Trocar pesagem inicial</summary>':''}
+ <label>Pesagem de referência<select id=startDate onchange="previewStart()">${ds.map(t=>`<option value="${t}">${br(t)} · ${fmt(base[t].w)} kg</option>`).join('')}</select></label>
+ <p>Atualiza o plano e conta conquistas de peso a partir dessa data. Suas metas continuam em ${fmt(D.g)} e ${fmt(D.x)} kg.</p>
+ <button id=applyStart class="primary full" onclick="setStart()">Usar ${fmt(base[ds[0]].w)} kg como início</button></${d?'details':'div'}>`:''}</article>`
+}
+function previewStart(){
+ $('applyStart').textContent='Usar '+fmt(base[$('startDate').value].w)+' kg como início'
+}
 function rewards(){
- let ws=entries('w'),min=Math.min(D.b,...ws.map(d=>base[d].w)),span=0,start
+ let ws=entries('w').filter(d=>d>=(pref().weightStart||'')&&d<=today()),min=Math.min(D.b,...ws.map(d=>+base[d].w.toFixed(2))),span=0,start
  for(let [i,d] of ws.entries()){if(base[d].w>D.x){start=null;continue}if(!start||offset(ws[i-1],7)<d)start=d;span=Math.max(span,(Date.parse(d)-Date.parse(start))/86400000)}
- let list=[['Primeiro treino de força','Registrar um dia de musculação',sum('l',all())>0],...['1 kg perdido','4 kg perdidos','6 kg perdidos','9 kg perdidos','Meta anual alcançada','Meta extra alcançada'].map((l,i)=>{let g=[D.b-1,D.b-4,D.b-6,D.b-9,D.g,D.x][i];return [l,fmt(g)+' kg',min<=g]}),['Peso mantido por 90 dias','90 dias na meta extra com pesagem semanal',span>=90]]
+ let list=[['Primeiro treino de força','Registrar um dia de musculação',sum('l',all())>0],...['1 kg perdido','4 kg perdidos','6 kg perdidos','9 kg perdidos','Meta anual alcançada','Meta extra alcançada'].map((l,i)=>{let g=+[D.b-1,D.b-4,D.b-6,D.b-9,D.g,D.x][i].toFixed(2);return [l,fmt(g)+' kg',min<=g]}),['Peso mantido por 90 dias','90 dias na meta extra com pesagem semanal',span>=90]]
  list.push(['Primeiro aeróbico','Registrar uma sessão aeróbica',all().some(d=>base[d].seconds>0)],['Meta de aeróbico','Somar '+pref().bike+' min em 7 dias',all().some(d=>sum('seconds',lastDays(7,d))>=pref().bike*60)])
- return head('Conquistas')+`<p>+50 XP por dia de força e +25 XP por dia de aeróbico.</p><h2 class=section>${list.filter(a=>a[2]).length} de ${list.length} conquistas</h2>`+list.map(([l,v,ok])=>`<article class=lead style="opacity:${ok?1:.68}">${ico(ok?'cup':'flag',ok?'d':'a')}<div><h3>${l}</h3><small>${v}</small></div>${ok?icon('tick'):''}</article>`).join('')
+ return head('Conquistas')+startCard()+`<p>+50 XP por dia de força e +25 XP por dia de aeróbico.</p><h2 class=section>${list.filter(a=>a[2]).length} de ${list.length} conquistas</h2>`+list.map(([l,v,ok])=>`<article class=lead style="opacity:${ok?1:.68}">${ico(ok?'cup':'flag',ok?'d':'a')}<div><h3>${l}</h3><small>${v}</small></div>${ok?icon('tick'):''}</article>`).join('')
 }
 
 function annual(){
@@ -384,7 +406,7 @@ const restore=`<label class="btn full" for=file>Restaurar backup JSON</label><in
 function setup(){return `<article><h3>Já usa o Beastly?</h3><p>Importe o backup da versão anterior e depois reative os lembretes.</p>${restore}</article><div class="lead cap">${ico('bolt')} Beastly</div><article class=hero>${art}<h1>Um dia<br>de cada vez.</h1><p style="margin-top:44px">Sua jornada de ${year()}</p></article><form id=form><h2>Seu ponto de partida</h2>${goals()}<button class="primary full">Começar</button></form><p>Seus dados ficam neste dispositivo. Faça backups antes de trocar de celular.</p>`}
 function profile(){
  const p=pref()
- return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.7</p>`
+ return head('Perfil')+`<article><div class=row>${wallet()}<button class=plain onclick="openPage(20)">Trocar avatar</button></div></article>`+button('Indicadores','openPage(19)')+button('Composição corporal','openPage(18)')+button('Classificar treinos','openPage(17)')+button('Minha divisão de treino','openPage(15)')+button('Arena e loja','openPage(16)')+button('Painel e objetivos','openPage(11)')+button('Medicamentos','openPage(8)')+button('Lembretes','openPage(10)')+button('Resumo mensal','openPage(12)')+`<article><div class=row><div class=lead><h2>${esc(p.name)||'Meu perfil'}</h2></div><button class=plain onclick="openPage(5)">Personalizar</button></div><p>${mode()==='loss'?fmt(D.b)+' kg iniciais · Meta '+fmt(D.g)+' kg · Extra '+fmt(D.x)+' kg':modes[mode()]}</p><div class=line>${fmt(p.steps)} passos/dia · ${p.lift} dias de força e ${p.bike} min de aeróbico por semana</div></article>${xpCard()}${syncCard()}<article><h3>Backup e privacidade</h3>${checkpoint?'<details><summary>Recuperação automática</summary><p>Ao atualizar, o app guardou uma cópia local. Use apenas se precisar recuperar registros. Repetir a troca desfaz a recuperação.</p><button class=full onclick="recover()">Trocar com a cópia local</button></details>':''}<p>O widget opcional exibe dias de força e minutos de aeróbico na tela inicial. Atualize abrindo o app.</p><p>Os registros ficam no aparelho. O backup inclui dados de saúde e fotos, sem senha. Guarde em local privado.</p><button class="primary full" onclick="Ritmo.download(JSON.stringify({...D,health:cache}))">Salvar backup</button>${restore}<button class="plain full" onclick="Ritmo.policy()">Política de privacidade</button></article><p class=center>Beastly · Versão 4.8</p>`
 }
 function settings(){
  let p=pref()
@@ -521,7 +543,7 @@ async function submitForm(){
   let b=+$('b').value,g=+$('g').value,x=+$('x').value
   if(!(b>g&&g>=x))return toast('A meta deve ficar abaixo do início e a extra até a meta.')
   let prefs={...pref(),name:$('name').value.trim()}
-  if(D){for(let k of ['steps','lift','bike'])prefs[k]=+$(k).value
+  if(D){if(b!==D.b)delete prefs.weightStart;for(let k of ['steps','lift','bike'])prefs[k]=+$(k).value
    for(let k of ['tone','theme'])prefs[k]=$(k).value.trim()||defaults[k]
    for(let k of ['showXP','showFood'])prefs[k]=$(k).checked}
   save({...D,b,g,x,prefs,r:D?.r||{}},finish);return
@@ -550,6 +572,7 @@ function validate(v){
   }
  }
  let p={...defaults,...v.prefs}
+ if(p.weightStart!=null&&(typeof p.weightStart!=='string'||!/^\d{4}-\d\d-\d\d$/.test(p.weightStart)||iso(date(p.weightStart))!==p.weightStart))throw Error()
  if(!['a','b','c','d'].includes(p.tone)||!['light','dark','auto'].includes(p.theme)||typeof p.name!=='string'||typeof p.series!=='string'||![p.steps,p.lift,p.bike].every(n=>Number.isSafeInteger(n)&&n>0))throw Error()
  return {...extras(v),b:v.b,g:v.g,x:v.x,r:v.r,prefs:p}
 }
